@@ -228,6 +228,7 @@ public final class DrainageCodecCheck {
                 braid,
                 bar,
                 riffle,
+                compact ? null : new double[] {0, 12, 5, 6, 1, 2},
                 compact,
                 3.5,
                 .25,
@@ -241,8 +242,8 @@ public final class DrainageCodecCheck {
                 new Class<?>[] {
                     long.class, double[].class, double[].class, double[].class, double[].class,
                     double[].class, double[].class, double[].class, double[].class, double[].class,
-                    double[].class, double[].class, boolean.class, double.class, double.class,
-                    double.class, double.class
+                    double[].class, double[].class, double[].class, boolean.class, double.class,
+                    double.class, double.class, double.class
                 },
                 values);
     }
@@ -347,6 +348,7 @@ public final class DrainageCodecCheck {
                         points,
                         points,
                         points,
+                        null,
                         false,
                         0.0,
                         0.0,
@@ -410,6 +412,7 @@ public final class DrainageCodecCheck {
             for (int a = 0; a < 10; a++) in.doubles();
             if (c == 0) riffle = (int) in.position() + Integer.BYTES;
             in.bytes();
+            in.doubles();
             in.bool();
             in.raw(6 * Double.BYTES);
         }

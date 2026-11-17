@@ -70,10 +70,13 @@ history lives in git and [CHANGELOG.md](../CHANGELOG.md).
   new registered biome only where identity, weather or spawns must differ. Life is plants, fungi,
   corals and microbial mats as blocks, plus client ambience: no new mobs, no animals drawn as
   decoration and no structures built by animals. The wonders boundary (No wonders, 2026-11-02)
-  also holds out pingos, maars and tuff rings, geysers, tufa aprons and barrage pools, rapids and
-  falls of any size, and granite slabs, whalebacks and kopjes. Seasons and the Moon are out of
-  scope. Ore hosts may grow past one ore block's 16 states as far as the geology needs. The
-  research catalogue behind this lives under `.local/research/worldgen-diversity`.
+  also holds out pingos, maars and tuff rings, geysers, tufa aprons and barrage pools, and granite
+  slabs, whalebacks and kopjes. Falls are not wonders (2026-11-17): falls and cascades of any
+  height stand wherever the hydrology plan keeps a knickpoint that rock or landform holds up, and
+  are never placed for their own sake; where the channel's water freezes the fall is an icefall,
+  and where a dry climate leaves the knickpoint without water it is a dry pour-off. Seasons and
+  the Moon are out of scope. Ore hosts may grow past one ore block's 16 states as far as the
+  geology needs.
 - **Biome variants.** A variant is a named country inside one or more parent `riven:` biomes
   that changes only what is decided after the biome: tree stands, ground cover, boulders and
   surface soil, each falling back to the parent's. Variants form one world-level field of seeded

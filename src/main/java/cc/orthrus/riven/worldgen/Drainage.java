@@ -42,6 +42,9 @@ final class Drainage {
         /** The highest water level of any bed within the levee of a dry column. */
         double levee;
 
+        /** Higher water spilling into this wet column falls as ice (an icefall's curtain). */
+        boolean icefall;
+
         void set(Channel c, double distance, double radius, double level, double depth) {
             id = c.id;
             this.distance = distance;
@@ -50,6 +53,7 @@ final class Drainage {
             this.depth = depth;
             river = c.river;
             wet = false;
+            icefall = false;
             bar = bed = null;
             spill = Integer.MIN_VALUE;
         }
@@ -79,6 +83,13 @@ final class Drainage {
         /** 1 where the water falls between pools, else 0. */
         private final byte[] riffle;
 
+        /**
+         * Falls and cascades, STEP values each: the point at the lip's upper water (the next
+         * point, at the same place, holds the water below), the upper and lower levels, the
+         * cause's ordinal, 1 for an icefall, and the channel's radius at the lip; null for none.
+         */
+        final double[] steps;
+
         final boolean river;
         final double minX, minZ, maxX, maxZ, mouthX, mouthZ;
 
@@ -95,6 +106,7 @@ final class Drainage {
                 double[] braid,
                 double[] bar,
                 double[] riffle,
+                double[] steps,
                 boolean river,
                 double reach,
                 double span,
@@ -117,6 +129,7 @@ final class Drainage {
                     throw new IllegalStateException("Riffle must be 0 or 1");
                 this.riffle[i] = (byte) riffle[i];
             }
+            this.steps = steps;
             this.river = river;
             this.mouthX = mouthX;
             this.mouthZ = mouthZ;
@@ -150,6 +163,7 @@ final class Drainage {
             bar = in.doubles();
             weave = in.doubles();
             riffle = in.bytes();
+            steps = in.doubles();
             river = in.bool();
             minX = in.doubleValue();
             minZ = in.doubleValue();
@@ -169,6 +183,27 @@ final class Drainage {
                     riffle != null && riffle.length == points, "Channel riffle length");
             for (byte value : riffle)
                 NetworkCodec.require(value == 0 || value == 1, "Channel riffle value");
+            NetworkCodec.require(
+                    steps == null || steps.length > 0 && steps.length % STEP == 0,
+                    "Channel step length");
+            for (int k = 0; steps != null && k < steps.length; k += STEP)
+                NetworkCodec.require(
+                        steps[k] >= 0 && steps[k] + 1 < points && steps[k] == Math.floor(steps[k]),
+                        "Channel step point");
+        }
+
+        /**
+         * The step (its offset in {@link #steps}) whose lip a column on segment i lies about, or
+         * -1: segments within three plus one and a half times the lip's radius of the lip's
+         * points, which cover its plunge pool and the face about it.
+         */
+        int stepNear(int i) {
+            if (steps == null) return -1;
+            for (int k = 0; k < steps.length; k += STEP) {
+                int a = (int) steps[k];
+                if (Math.abs(i - a) <= 3 + (int) Math.ceil(1.5 * steps[k + 5])) return k;
+            }
+            return -1;
         }
 
         /** Whether every value is +0.0 (by its bits, so -0.0 keeps its array). */
@@ -209,7 +244,8 @@ final class Drainage {
 
         /** Heap held: the object, its arrays (16-byte headers) and 4-byte references. */
         long bytes() {
-            long b = 16 + 8 + 6 * 8 + 8 + 11 * 4 + 6 * array(x.length) + 16 + riffle.length;
+            long b = 16 + 8 + 6 * 8 + 8 + 12 * 4 + 6 * array(x.length) + 16 + riffle.length;
+            if (steps != null) b += array(steps.length);
             for (double[] a : new double[][] {valley, braid, bar, weave})
                 if (a != null) b += array(a.length);
             return b;
@@ -424,7 +460,7 @@ final class Drainage {
     private static final class NetworkCodec implements RegionalStore.Codec<Network> {
         @Override
         public int version() {
-            return 1;
+            return 2;
         }
 
         @Override
@@ -451,6 +487,7 @@ final class Drainage {
                             c.weave
                         }) out.doubles(a);
                 out.bytes(c.riffle);
+                out.doubles(c.steps);
                 out.bool(c.river);
                 out.doubleValue(c.minX);
                 out.doubleValue(c.minZ);
@@ -486,8 +523,8 @@ final class Drainage {
             require(bins > 0 && binsZ > 0 && cells <= Integer.MAX_VALUE, "Network grid size");
             require(bin > 0 && Double.isFinite(bin), "Network bin width");
             int count = in.integer();
-            // Even an empty-array channel occupies 101 bytes in the flat layout.
-            require(count >= 0 && count <= in.remaining() / 101, "Network channel count");
+            // Even an empty-array channel occupies 105 bytes in the flat layout.
+            require(count >= 0 && count <= in.remaining() / 105, "Network channel count");
             Channel[] channels = new Channel[count];
             for (int c = 0; c < count; c++) channels[c] = new Channel(in);
             Bins refs = bins(in, (int) cells, channels);
@@ -588,7 +625,8 @@ final class Drainage {
         private static long detachedBytes(Network n) {
             long bytes = 80 + array(n.channels.length, 4) + array(n.mouths.length, 8);
             for (Channel c : n.channels) {
-                bytes += 120 + array(c.riffle.length, 1);
+                bytes += 128 + array(c.riffle.length, 1);
+                if (c.steps != null) bytes += array(c.steps.length, 8);
                 for (double[] a :
                         new double[][] {
                             c.x,
@@ -668,6 +706,9 @@ final class Drainage {
     /** Graded profiles: the steepest rise upstream of a river's and a stream's water, and the deepest cut below the ground's course that grading may make. */
     private final double riverGrade, streamGrade, incision;
 
+    /** Falls and cascades: where the plan keeps a knickpoint, and what holds it. */
+    final Falls falls;
+
     /** A reflective coast's share of the full estuary flare (a shoaling coast takes all of it). */
     private final double reflectiveFlare;
 
@@ -675,6 +716,10 @@ final class Drainage {
     private final double patchWave, gravelBelow, clayAbove, steepSandAbove, clayDepth, clayCore;
 
     private final SeededNoise patches;
+
+    /** The lips' jitter and the plunge pools' ragged rims. */
+    private final SeededNoise lipNoise;
+
     private final double braidStart, braidFull, braidCold, braidDry, braidLow, braidHigh;
     private final double braidWave;
     private final int braidChannels;
@@ -811,11 +856,13 @@ final class Drainage {
         clayDepth = Rules.number(beds, "clayCoreFromDepthBlocks", 1, 64);
         clayCore = Rules.number(beds, "clayCoreShareOfBed", 0, 1);
         patches = new SeededNoise(SeededNoise.mix(this.seed ^ 0x4245445041544348L));
+        lipNoise = new SeededNoise(SeededNoise.mix(this.seed ^ 0x4c49505348415045L));
         JsonObject graded = j.getAsJsonObject("grade");
         riverGrade = Rules.number(graded, "riverMaximum", 0, 1);
         streamGrade = Rules.number(graded, "streamMaximum", riverGrade, 4);
         incision = Rules.number(graded, "incisionBlocks", 0, 64);
         reflectiveFlare = Rules.number(j, "reflectiveFlareShare", 0, 1);
+        falls = new Falls(j.getAsJsonObject("falls"));
         JsonObject braids = j.getAsJsonObject("braids");
         braidStart = Rules.number(braids, "fromWidthBlocks", 1, 256);
         braidFull = Rules.number(braids, "fullWidthBlocks", braidStart + .001, 512);
@@ -892,7 +939,47 @@ final class Drainage {
                         // by.
                         double length = Math.sqrt(length2);
                         double lateral = ((z - c.z[i]) * vx - (x - c.x[i]) * vz) / length;
-                        if (dist - bed <= LEVEE) {
+                        // About a step's lip, its side of the lip and its plunge pool decide.
+                        int step = c.stepNear(i);
+                        double[] lip = step < 0 ? null : lipScratch.get();
+                        if (lip != null) place(c, step, x, z, lip);
+                        // Its side of the lip decides a column within 1.5 radii of the lip's axis;
+                        // farther out the course's own level does, as anywhere.
+                        boolean axis = lip != null && Math.abs(lip[1]) <= 1.5 * c.steps[step + 5];
+                        if (lip != null) {
+                            if (axis && dist - bed <= LEVEE)
+                                levee = Math.max(levee, c.steps[step + (lip[0] < 1 ? 1 : 2)]);
+                            else if (dist - bed <= LEVEE) {
+                                double up = t * length - 2;
+                                levee =
+                                        Math.max(
+                                                levee,
+                                                up >= 0
+                                                        ? lerp(c.level, i, up / length)
+                                                        : c.level[Math.max(0, i - 1)]);
+                            }
+                            // Ground beside the plunge pool, on either side of the lip, holds it.
+                            if ((lip[2] - 1) * lip[3] <= LEVEE)
+                                levee = Math.max(levee, c.steps[step + 2]);
+                            if (lip[0] >= 0 && lip[2] < 1) {
+                                // In the plunge pool: the water below, deepest under the curtain.
+                                if (lip[2] < wetScore) {
+                                    wetScore = lip[2];
+                                    int foot = (int) c.steps[step] + 1;
+                                    double deep =
+                                            c.depth[foot]
+                                                    + falls.poolDepth(
+                                                                    c.steps[step + 1]
+                                                                            - c.steps[step + 2])
+                                                            * (1 - lip[2] * lip[2]);
+                                    wet.set(c, lip[2] * lip[3], lip[3], c.steps[step + 2], deep);
+                                    wet.bed = bed(x, z, 0, c.gradient[foot], deep, lip[2]);
+                                    wet.wet = true;
+                                    curtain(c, step, x, z, lip, wet);
+                                }
+                                continue;
+                            }
+                        } else if (dist - bed <= LEVEE) {
                             // Water beside a column may stand a riffle's step higher than at its
                             // nearest
                             // point: take the level two blocks upstream.
@@ -928,6 +1015,10 @@ final class Drainage {
                                                 vz / length,
                                                 lateral,
                                                 bed);
+                                if (axis) {
+                                    wet.level = c.steps[step + (lip[0] < 0 ? 1 : 2)];
+                                    curtain(c, step, x, z, lip, wet);
+                                }
                                 continue;
                             }
                             // A braided reach: a few shallow channels weave across a gravel bed
@@ -963,9 +1054,19 @@ final class Drainage {
                             } else wet.bar = Hydro.Bed.GRAVEL;
                         } else {
                             double beyond = dist - bed;
+                            double head = lerp(c.level, i, t), span = bed;
+                            if (lip != null) {
+                                // The face follows the lip around its pool: ground above it
+                                // banks to the water above, ground below to the water below.
+                                head = c.steps[step + (lip[0] < 0 ? 1 : 2)];
+                                if ((lip[2] - 1) * lip[3] < beyond) {
+                                    beyond = (lip[2] - 1) * lip[3];
+                                    span = lip[3];
+                                }
+                            }
                             if (beyond >= nearScore) continue;
                             nearScore = beyond;
-                            near.set(c, dist, bed, lerp(c.level, i, t), lerp(c.depth, i, t));
+                            near.set(c, span + beyond, span, head, lerp(c.depth, i, t));
                             // A point bar on the inside of a bend: sand where the channel runs
                             // gently,
                             // gravel where it runs steeper.
@@ -1114,6 +1215,36 @@ final class Drainage {
         ContinentalOutlineMap.CellScratch q = query.get();
         int n = outline.continentCells(x, z, 0, q);
         return Arrays.copyOf(q.cells, 2 * n);
+    }
+
+    /**
+     * Tools: one continent's falls and cascades, each as {x, z, upper level, lower level, cause
+     * ordinal, 1 for an icefall, radius at the lip, 1 on a river, downstream x and z (unit)}.
+     */
+    List<double[]> steps(long gx, long gz) {
+        List<double[]> out = new ArrayList<>();
+        for (Channel c : network(gx, gz).channels)
+            for (int k = 0; c.steps != null && k < c.steps.length; k += STEP) {
+                int i = (int) c.steps[k];
+                int a = Math.max(0, i - 2), b = Math.min(c.x.length - 1, i + 3);
+                double dx = c.x[b] - c.x[a],
+                        dz = c.z[b] - c.z[a],
+                        d = Math.max(1e-9, Rules.hypot(dx, dz));
+                out.add(
+                        new double[] {
+                            c.x[i],
+                            c.z[i],
+                            c.steps[k + 1],
+                            c.steps[k + 2],
+                            c.steps[k + 3],
+                            c.steps[k + 4],
+                            c.steps[k + 5],
+                            c.river ? 1 : 0,
+                            dx / d,
+                            dz / d
+                        });
+            }
+        return out;
     }
 
     /**
@@ -1508,7 +1639,7 @@ final class Drainage {
         boolean[] own = new boolean[total], marine = new boolean[total], sink = new boolean[total];
         double[] ground = new double[total], route = new double[total], rain = new double[total];
         double[] warmth = new double[total], moisture = new double[total];
-        double[] filled = new double[total];
+        double[] mountain = new double[total], filled = new double[total];
         double water = heights.waterTopY;
         // Rows run in parallel: every cell is a pure function of its coordinates, written to its
         // own index.
@@ -1528,6 +1659,7 @@ final class Drainage {
                         rain[k] = runoff(s.climate.moisture);
                         warmth[k] = s.climate.celsius;
                         moisture[k] = s.climate.moisture;
+                        mountain[k] = s.land.mountain;
                     }
                 });
         boolean any = false;
@@ -1652,14 +1784,17 @@ final class Drainage {
         int[] lineOf = new int[total], indexOf = new int[total];
         Arrays.fill(lineOf, -1);
         List<Channel> channels = new ArrayList<>();
+        Falls.Reach lipReach = new Falls.Reach();
+        Lip lip = new Lip();
         double[][] smoothX = new double[lines.size()][], smoothZ = new double[lines.size()][];
         double[][] smoothLevel = new double[lines.size()][], rawLevel = new double[lines.size()][];
+        double[][] rawRadius = new double[lines.size()][];
         for (int li = 0; li < lines.size(); li++) {
             int[] line = lines.get(li);
             int n = line.length, interior = n - 1, end = line[n - 1];
             double[] px = new double[n], pz = new double[n], lv = new double[n];
             double[] rad = new double[n], dep = new double[n], gr = new double[n];
-            double[] cel = new double[n], mst = new double[n];
+            double[] cel = new double[n], mst = new double[n], mtn = new double[n];
             for (int p = 0; p < n; p++) {
                 px[p] = point(x0 + line[p] % nx, z0 + line[p] / nx, 0, cell);
                 pz[p] = point(x0 + line[p] % nx, z0 + line[p] / nx, 1, cell);
@@ -1673,6 +1808,7 @@ final class Drainage {
                 gr[p] = ground[line[p]];
                 cel[p] = warmth[line[p]];
                 mst[p] = moisture[line[p]];
+                mtn[p] = mountain[line[p]];
                 double root = Math.sqrt(area[line[p]] * km2) - root0;
                 rad[p] = .5 * Math.min(widthMax, widthHead + widthPerRoot * Math.max(0, root));
                 dep[p] = Math.min(depthMax, depthHead + depthPerRoot * Math.max(0, root));
@@ -1689,16 +1825,60 @@ final class Drainage {
             // Graded toward the water it joins: upstream the level rises no faster than the
             // channel's grade (gentle for a river, steeper for a stream), cutting at most
             // incisionBlocks below the ground's course, so a fall over a coastal berm or into a
-            // valley spreads upstream as a cut instead of dropping within one cell.
+            // valley spreads upstream as a cut instead of dropping within one cell. Where the
+            // course falls at least a fall's drop beyond the grade within one reach and the lip
+            // test finds what holds it (falls), the water holds at the lip instead and drops
+            // there in one step.
+            int falling = 0;
+            int[] fallReach = new int[4], fallCause = new int[4];
+            double[] fallAt = new double[4];
+            double toSea = marine[end] ? 0 : Double.POSITIVE_INFINITY;
             for (int p = interior - 1; p >= 0; p--) {
                 double d = Rules.hypot(px[p + 1] - px[p], pz[p + 1] - pz[p]);
                 double grade = 2 * rad[p] >= riverWidth ? riverGrade : streamGrade;
+                if (lv[p] - lv[p + 1] - grade * d >= falls.drop) {
+                    lipReach.hanging = joins >= 0 && p == interior - 1;
+                    lipReach.outlet = lakes != null && lakes.lakeOf[line[p]] >= 0;
+                    lipReach.toSea = toSea;
+                    lipReach.width = 2 * rad[p];
+                    // A hanging tributary's lip stands far enough above the junction that its
+                    // pool and face clear the main channel's bed.
+                    lipReach.keep =
+                            lipReach.hanging
+                                    ? rawRadius[joins][indexOf[end]]
+                                            + 2
+                                                    * falls.poolElongation
+                                                    * (1 + falls.poolWiden)
+                                                    * rad[p]
+                                            + 4
+                                    : 0;
+                    Falls.Cause cause =
+                            lip(
+                                    px[p], pz[p], px[p + 1], pz[p + 1], lv[p], lv[p + 1], lipReach,
+                                    lip);
+                    if (cause != null) {
+                        if (falling == fallReach.length) {
+                            fallReach = Arrays.copyOf(fallReach, 2 * falling);
+                            fallCause = Arrays.copyOf(fallCause, 2 * falling);
+                            fallAt = Arrays.copyOf(fallAt, 2 * falling);
+                        }
+                        fallReach[falling] = p;
+                        fallCause[falling] = cause.ordinal();
+                        fallAt[falling++] = lip.at;
+                        lv[p] = lip.upper;
+                        toSea += d;
+                        continue;
+                    }
+                }
                 lv[p] = Math.max(Math.min(lv[p], lv[p + 1] + grade * d), lv[p] - incision);
+                toSea += d;
             }
             rawLevel[li] = lv.clone();
+            rawRadius[li] = rad;
             gr[interior] = gr[interior - 1];
             cel[interior] = cel[interior - 1];
             mst[interior] = mst[interior - 1];
+            mtn[interior] = mtn[interior - 1];
             rad[interior] = rad[interior - 1];
             dep[interior] = dep[interior - 1];
             // A main line claims its interior cells, so its tributaries can find their junction.
@@ -1726,34 +1906,110 @@ final class Drainage {
                 }
             }
             long id = SeededNoise.mix(seed ^ owner ^ (li * 0x9e3779b97f4a7c15L));
+            // Falls ride through smoothing and meanders as a count: the level is carried without
+            // its falls (a residual that stays graded), each lip as a point half way between two
+            // counts, and every fall's drop is added back above its lip.
+            // falls run from the mouth up (the grading's order); reversed, they run downstream.
+            reverse(fallReach, falling);
+            reverse(fallCause, falling);
+            reverse(fallAt, falling);
+            double[] drops = new double[falling + 1];
+            for (int k = falling - 1; k >= 0; k--)
+                drops[k] = drops[k + 1] + lv[fallReach[k]] - lv[fallReach[k] + 1];
             double[][] smooth =
                     meander(
-                            chaikin(new double[][] {px, pz, lv, rad, dep, gr, cel, mst}, passes),
+                            chaikin(
+                                    lips(
+                                            new double[][] {
+                                                px, pz, lv, rad, dep, gr, cel, mst, mtn
+                                            },
+                                            falling,
+                                            fallReach,
+                                            fallAt,
+                                            drops),
+                                    passes),
                             id,
                             marine[end]);
-            double[] cx = smooth[0], cz = smooth[1], cl = smooth[2];
+            double[] cx = smooth[0], cz = smooth[1], residual = smooth[2], count = smooth[9];
+            double[] along = smooth[10], radius = smooth[3];
+            int m = cx.length;
+            double[] below = new double[m], cl = new double[m];
+            for (int p = 0; p < m; p++) {
+                below[p] = drops[Math.min(falling, (int) Math.floor(count[p] + .5))];
+                cl[p] = residual[p] + below[p];
+            }
             // A tributary ends on its main channel's centreline, at that channel's level.
             if (joins >= 0) snap(cx, cz, cl, smoothX[joins], smoothZ[joins], smoothLevel[joins]);
-            double[] along = smooth[8], gradient = smooth[9], radius = smooth[3];
-            double[] riffle = pools(cl, along, radius);
+            for (int p = 0; p < m; p++) residual[p] = cl[p] - below[p];
+            List<double[]> steps = new ArrayList<>();
+            double[] riffle = pools(residual, along, radius, smooth[8], steps);
+            for (int p = 0; p < m; p++) cl[p] = residual[p] + below[p];
+            // Each lip as {point, fraction, cause}; a cascade sharing a lip's reach gives way.
+            for (int p = 0; p + 1 < m; p++) {
+                int before = (int) Math.floor(count[p] + .5);
+                int after = (int) Math.floor(count[p + 1] + .5);
+                if (after <= before || before >= falling) continue;
+                double t = (before + .5 - count[p]) / Math.max(1e-9, count[p + 1] - count[p]);
+                steps.add(new double[] {p, Math.max(0, Math.min(1, t)), fallCause[before]});
+            }
+            steps.sort(
+                    (a, b) ->
+                            a[0] != b[0] ? Double.compare(a[0], b[0]) : Double.compare(a[2], b[2]));
+            for (int k = steps.size() - 1; k > 0; k--)
+                if (steps.get(k)[0] == steps.get(k - 1)[0]) steps.remove(k);
             smoothX[li] = cx;
             smoothZ[li] = cz;
             smoothLevel[li] = cl;
-            double[] valley = new double[cx.length], braid = new double[cx.length];
             boolean river = false;
-            for (int p = 0; p < cx.length; p++) {
+            for (int p = 0; p < m; p++) {
                 radius[p] = Math.max(.75, radius[p]);
                 river |= 2 * radius[p] >= riverWidth;
             }
-            for (int p = 0; p < cx.length; p++) {
+            // Each step as two points at its lip, the water above it and the water below it, so
+            // the face under the lip stands vertical; a plunge pool lies below.
+            double[][] course =
+                    insertSteps(
+                            new double[][] {
+                                cx,
+                                cz,
+                                cl,
+                                radius,
+                                smooth[4],
+                                smooth[5],
+                                smooth[6],
+                                smooth[7],
+                                along,
+                                smooth[11],
+                                smooth[12],
+                                riffle
+                            },
+                            steps);
+            cx = course[0];
+            cz = course[1];
+            cl = course[2];
+            radius = course[3];
+            along = course[8];
+            riffle = course[11];
+            double[] depth = course[4], gradient = course[9];
+            double[] marks = plunge(course, steps);
+            int points = cx.length;
+            double[] valley = new double[points], braid = new double[points];
+            for (int p = 0; p < points; p++) {
                 if (river)
-                    valley[p] = valleyRatio * Math.min(maxCut, Math.max(0, smooth[5][p] - cl[p]));
-                braid[p] = braid(2 * radius[p], gradient[p], smooth[6][p], smooth[7][p]);
+                    valley[p] = valleyRatio * Math.min(maxCut, Math.max(0, course[5][p] - cl[p]));
+                braid[p] = braid(2 * radius[p], gradient[p], course[6][p], course[7][p]);
+            }
+            // No braids about a step: the water drops in one curtain.
+            for (int k = 0; marks != null && k < marks.length; k += STEP) {
+                double lipAlong = along[(int) marks[k]];
+                double around = falls.poolMinimumLength + falls.poolLengthInRadii * marks[k + 5];
+                for (int p = 0; p < points; p++)
+                    if (Math.abs(along[p] - lipAlong) <= around) braid[p] = 0;
             }
             // An estuary's funnel is never braided: braids fade out as it flares.
             if (flare > 1)
-                for (int p = cx.length - 1; p >= 0; p--) {
-                    double toMouth = along[cx.length - 1] - along[p];
+                for (int p = points - 1; p >= 0; p--) {
+                    double toMouth = along[points - 1] - along[p];
                     if (toMouth >= estuaryLength) break;
                     braid[p] *=
                             1
@@ -1762,8 +2018,8 @@ final class Drainage {
                                             * Rules.smooth(2 - 2 * toMouth / estuaryLength);
                 }
             // The weave's phase accumulates, so its wavelength can follow the bed.
-            double[] weave = new double[cx.length];
-            for (int p = 1; p < cx.length; p++)
+            double[] weave = new double[points];
+            for (int p = 1; p < points; p++)
                 weave[p] =
                         weave[p - 1]
                                 + (along[p] - along[p - 1])
@@ -1775,13 +2031,14 @@ final class Drainage {
                             cz,
                             cl,
                             radius,
-                            smooth[4],
+                            depth,
                             valley,
                             weave,
                             gradient,
                             braid,
-                            smooth[10],
+                            course[10],
                             riffle,
+                            marks,
                             river,
                             reach,
                             braidSpan,
@@ -1895,16 +2152,255 @@ final class Drainage {
         return b;
     }
 
+    /** Scratch for a column's place about a lip: past the lip, across, pool distance, pool radius. */
+    private final ThreadLocal<double[]> lipScratch = ThreadLocal.withInitial(() -> new double[4]);
+
+    /**
+     * A column's place about step k's lip, into out: {blocks past the lip's curve (negative above
+     * it), blocks across the reach below, distance in the plunge pool (below 1 inside, its rim
+     * ragged), the pool's radius across}. The lip is a horseshoe across the reach below the step,
+     * recessed upstream at the channel's centre and jittered, its face swinging downstream beyond
+     * the bed; the pool is an ellipse elongated along the reach, tangent to the lip at its centre.
+     * Every term is a pure function of the step and the column.
+     */
+    private void place(Channel c, int k, double px, double pz, double[] out) {
+        double[] steps = c.steps;
+        int a = (int) steps[k];
+        double dx = c.x[a + 2] - c.x[a + 1], dz = c.z[a + 2] - c.z[a + 1];
+        double d = Rules.hypot(dx, dz);
+        if (d == 0) {
+            dx = 1;
+            dz = 0;
+        } else {
+            dx /= d;
+            dz /= d;
+        }
+        double s = (px - c.x[a]) * dx + (pz - c.z[a]) * dz;
+        double lat = (pz - c.z[a]) * dx - (px - c.x[a]) * dz;
+        double r = steps[k + 5];
+        double salt = (SeededNoise.mix(c.id + 31L * k) & 0xffff) * .0137;
+        out[0] = s - falls.curve(lat, r, lipNoise.sample(lat / falls.lipWave, salt));
+        out[1] = lat;
+        double across = r * (1 + falls.poolWiden), along = across * falls.poolElongation;
+        double u = (s - falls.curve(0, r, 0) - along) / along, v = lat / across;
+        double q = Math.sqrt(u * u + v * v), angle = StrictMath.atan2(v, u);
+        double rim =
+                1
+                        + falls.poolRagged
+                                * lipNoise.sample(
+                                        1.5 * StrictMath.cos(angle) + salt,
+                                        1.5 * StrictMath.sin(angle) - salt);
+        out[2] = q / rim;
+        out[3] = across;
+    }
+
+    /**
+     * A wet column below a lip is the curtain where a neighbour across the lip lies in the bed
+     * above: the upper water spills in (as ice for an icefall). No other column about a lip spills:
+     * the flowing water over a curtain's falling water never spreads sideways.
+     */
+    private void curtain(Channel c, int k, double x, double z, double[] lip, Hit wet) {
+        wet.spill = Integer.MIN_VALUE;
+        wet.icefall = false;
+        if (lip[0] < 0 || lip[0] > 2) return;
+        double[] n = new double[4];
+        double r = c.steps[k + 5];
+        for (int m = 0; m < 4; m++) {
+            int ox = m == 0 ? 1 : m == 1 ? -1 : 0, oz = m == 2 ? 1 : m == 3 ? -1 : 0;
+            place(c, k, x + ox, z + oz, n);
+            if (n[0] < 0 && Math.abs(n[1]) <= r) {
+                wet.spill = (int) Math.floor(c.steps[k + 1]);
+                wet.icefall = c.steps[k + 4] != 0;
+                return;
+            }
+        }
+    }
+
+    /** Values a step keeps per step in a channel: lip point, upper, lower, cause, frozen, radius. */
+    static final int STEP = 6;
+
+    /** Scratch for the lip test: the samples at the lip and its foot, and the lip's fraction. */
+    private static final class Lip {
+        final TerrainMap.Sample lip = new TerrainMap.Sample(), foot = new TerrainMap.Sample();
+
+        /** The lip's fraction along its reach, and the level the water above it may hold. */
+        double at, upper;
+    }
+
+    /**
+     * The lip on a reach from (ax, az) to (bx, bz) whose water would fall from upper to lower: the
+     * intent ground sampled lipSamples times along it puts the lip at the top of its steepest
+     * stretch (into {@code out.at}, the fraction along), and the lip test says what holds it, or
+     * null for nothing. A reach whose steepest stretch carries less than knickpointShare of its
+     * fall is an even slope, not a knickpoint, and holds nothing.
+     */
+    private Falls.Cause lip(
+            double ax,
+            double az,
+            double bx,
+            double bz,
+            double upper,
+            double lower,
+            Falls.Reach reach,
+            Lip out) {
+        int n = falls.lipSamples;
+        double steepest = Double.NEGATIVE_INFINITY, previous = 0, first = 0;
+        double[] lowest = new double[n + 1];
+        int at = 0;
+        // The last sample a lip may stand at, keeping reach.keep blocks before the reach's end.
+        int last =
+                (int)
+                        Math.floor(
+                                n
+                                        * (1
+                                                - reach.keep
+                                                        / Math.max(
+                                                                1e-9,
+                                                                Rules.hypot(bx - ax, bz - az))));
+        if (last < 0) return null;
+        for (int i = 0; i <= n; i++) {
+            double u = i / (double) n;
+            intent.sample(ax + u * (bx - ax), az + u * (bz - az), out.lip);
+            double g = out.lip.shore.height;
+            lowest[i] = i == 0 ? g : Math.min(lowest[i - 1], g);
+            if (i == 0) first = g;
+            if (i > 0 && i - 1 <= last && previous - g > steepest) {
+                steepest = previous - g;
+                at = i - 1;
+            }
+            previous = g;
+        }
+        // The water above the lip stands on its ground: no higher than a block below the lowest
+        // ground from the reach's start to the lip, so a reach never runs perched on a bank.
+        out.upper = Math.min(upper, lowest[at] - 1);
+        if (out.upper - lower < falls.drop) return null;
+        // An even slope is a steep reach, graded as one; a knickpoint concentrates the fall.
+        if (!(steepest > 0) || steepest < falls.knickpoint * (first - previous)) return null;
+        double u0 = at / (double) n, u1 = (at + 1) / (double) n;
+        double x = ax + u0 * (bx - ax), z = az + u0 * (bz - az);
+        intent.sample(ax + u1 * (bx - ax), az + u1 * (bz - az), out.foot);
+        intent.sample(x, z, out.lip);
+        out.at = u0;
+        return falls.hold(x, z, out.lip, out.foot, out.upper, lower, reach);
+    }
+
+    private static void reverse(int[] a, int n) {
+        for (int i = 0, j = n - 1; i < j; i++, j--) {
+            int t = a[i];
+            a[i] = a[j];
+            a[j] = t;
+        }
+    }
+
+    private static void reverse(double[] a, int n) {
+        for (int i = 0, j = n - 1; i < j; i++, j--) {
+            double t = a[i];
+            a[i] = a[j];
+            a[j] = t;
+        }
+    }
+
+    /**
+     * A course's points ({x, z, level, ...}) with each fall's lip added as a point on its reach,
+     * the level replaced by the residual (the level less the drops of the falls still below), and
+     * a count appended: the falls passed (k + 0.5 at fall k's lip). Falls run downstream; drops[k]
+     * is the sum of fall k's and every later fall's drop.
+     */
+    private static double[][] lips(
+            double[][] a, int falling, int[] reach, double[] at, double[] drops) {
+        int n = a[0].length, m = n + falling;
+        double[][] out = new double[a.length + 1][m];
+        for (int p = 0, k = 0, q = 0; p < n; p++) {
+            for (int c = 0; c < a.length; c++) out[c][q] = a[c][p];
+            out[2][q] = a[2][p] - drops[k];
+            out[a.length][q++] = k;
+            if (k < falling && reach[k] == p) {
+                double t = at[k];
+                for (int c = 0; c < a.length; c++)
+                    out[c][q] = a[c][p] + t * (a[c][p + 1] - a[c][p]);
+                // The residual is level across the reach: the fall takes all of its drop.
+                out[2][q] = a[2][p + 1] - drops[k + 1];
+                out[a.length][q++] = k + .5;
+                k++;
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Inserts each step ({point, fraction, cause}, ascending, one per reach) as two points at its
+     * lip: the first at the water above it, the second at the water below, so a column on either
+     * side reads its own level and the face between stands vertical. a[2] is the level and the
+     * last array the riffle marks (none on a step).
+     */
+    private static double[][] insertSteps(double[][] a, List<double[]> steps) {
+        if (steps.isEmpty()) return a;
+        int n = a[0].length, m = n + 2 * steps.size();
+        double[][] out = new double[a.length][m];
+        int q = 0, s = 0;
+        for (int p = 0; p < n; p++) {
+            for (int c = 0; c < a.length; c++) out[c][q] = a[c][p];
+            q++;
+            if (s < steps.size() && (int) steps.get(s)[0] == p) {
+                double t = steps.get(s)[1];
+                for (int twice = 0; twice < 2; twice++, q++) {
+                    for (int c = 0; c < a.length; c++)
+                        out[c][q] = a[c][p] + t * (a[c][p + 1] - a[c][p]);
+                    out[2][q] = twice == 0 ? a[2][p] : a[2][p + 1];
+                    out[a.length - 1][q] = 0;
+                }
+                s++;
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The steps as STEP values each ({@link Channel#steps}), or null for none; the water above a
+     * step runs still to its lip (no riffle within two widths) and none riffles in its plunge
+     * pool's reach (lengthInRadii radii, at least minimumLengthBlocks). The pool itself, the lip's
+     * curve and the face about it are laid per column about the lip ({@link #place}). course is
+     * {x, z, level, radius, depth, ground, celsius, moisture, along, gradient, bar, riffle}.
+     */
+    private double[] plunge(double[][] course, List<double[]> steps) {
+        if (steps.isEmpty()) return null;
+        double[] level = course[2], radius = course[3], along = course[8];
+        double[] riffle = course[11];
+        double[] marks = new double[STEP * steps.size()];
+        int points = level.length;
+        for (int s = 0; s < steps.size(); s++) {
+            int upper = (int) steps.get(s)[0] + 1 + 2 * s, lower = upper + 1;
+            double width = radius[upper];
+            marks[STEP * s] = upper;
+            marks[STEP * s + 1] = level[upper];
+            marks[STEP * s + 2] = level[lower];
+            marks[STEP * s + 3] = steps.get(s)[2];
+            marks[STEP * s + 4] = course[6][upper] < falls.iceCelsius ? 1 : 0;
+            marks[STEP * s + 5] = width;
+            for (int p = upper; p >= 0 && along[upper] - along[p] <= 2 * width; p--) riffle[p] = 0;
+            double length = Math.max(falls.poolMinimumLength, falls.poolLengthInRadii * width);
+            for (int p = lower; p < points && along[p] - along[lower] <= length; p++) riffle[p] = 0;
+        }
+        return marks;
+    }
+
     /**
      * Pools and riffles: a channel's water holds flat in pools and falls in short riffles, instead
      * of a block at a time all along its course. Each pool-riffle unit runs at least
      * minimumInWidths channel widths (and minimumBlocks), then until the course has fallen
      * dropBlocks; its riffle at the foot takes the fall over riffleBlocksPerDrop blocks per block
      * (at most half the unit). A pool holds the level of its riffle's top, so the water never
-     * stands above the course's own level, and the last point keeps the junction's level. Returns
-     * the riffle marks (1 on a riffle).
+     * stands above the course's own level, and the last point keeps the junction's level. On a
+     * mountain stream (falls) a unit falling a cascade's drop steps instead: its pool
+     * holds to the unit's foot and the water drops there in one cascade, added to {@code steps}
+     * as {point, fraction, cause}. Returns the riffle marks (1 on a riffle).
      */
-    private double[] pools(double[] level, double[] along, double[] radius) {
+    private double[] pools(
+            double[] level,
+            double[] along,
+            double[] radius,
+            double[] mountain,
+            List<double[]> steps) {
         int n = level.length;
         double[] l = level.clone(), riffle = new double[n];
         int[] top = new int[n + 1], foot = new int[n + 1];
@@ -1925,6 +2421,13 @@ final class Drainage {
         for (int u = 0, start = 0; u < units; u++) {
             int r = top[u], end = foot[u];
             double pool = l[r], next = u + 1 < units ? l[top[u + 1]] : l[n - 1];
+            if (end > start + 1
+                    && falls.cascades(Math.floor(pool) - Math.floor(next), mountain[r])) {
+                for (int k = start; k < end; k++) level[k] = pool;
+                steps.add(new double[] {end - 1, .5, Falls.Cause.MOUNTAIN.ordinal()});
+                start = end;
+                continue;
+            }
             for (int k = start; k < r; k++) level[k] = pool;
             for (int k = r; k < end; k++) {
                 double t = (along[k] - along[r]) / Math.max(1e-9, along[end] - along[r]);

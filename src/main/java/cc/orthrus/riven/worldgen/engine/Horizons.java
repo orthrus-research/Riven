@@ -27,7 +27,8 @@ public final class Horizons {
         "unconformity",
         "flood-floor",
         "flood-level",
-        "spill"
+        "spill",
+        "icefall"
     };
 
     /** The frame: one above the highest block, the sea, the crust's lowest Y and the world's. */
@@ -59,6 +60,9 @@ public final class Horizons {
      * beside it steps down: the block a world update would pour there, placed at generation.
      */
     public static final int SPILL = 16;
+
+    /** Present (any value) where the spill's curtain is frozen: an icefall's ice in its place. */
+    public static final int ICEFALL = 17;
 
     private Horizons() {}
 

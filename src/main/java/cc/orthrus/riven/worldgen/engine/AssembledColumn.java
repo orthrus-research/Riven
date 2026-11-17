@@ -291,9 +291,14 @@ public final class AssembledColumn {
                                     ? horizons[Horizons.SPILL]
                                     : Horizons.ABSENT;
                     if (spill != Horizons.ABSENT && spill > level && spill < top) {
-                        if (spill > level + 1)
-                            emit(level + 1, (short) TerrainBlock.WATER_FALL.index(), wet, pass);
-                        emit(spill, (short) TerrainBlock.WATER_SPILL.index(), wet, pass);
+                        // An icefall's curtain stands as ice where the falling water would.
+                        boolean ice = horizons[Horizons.ICEFALL] != Horizons.ABSENT;
+                        short falling =
+                                (short) (ice ? TerrainBlock.ICE : TerrainBlock.WATER_FALL).index();
+                        short pouring =
+                                (short) (ice ? TerrainBlock.ICE : TerrainBlock.WATER_SPILL).index();
+                        if (spill > level + 1) emit(level + 1, falling, wet, pass);
+                        emit(spill, pouring, wet, pass);
                         emit(spill + 1, air, open, pass);
                     } else emit(level + 1, air, open, pass);
                 }

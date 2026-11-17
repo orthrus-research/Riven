@@ -81,6 +81,9 @@ public final class Hydro
          */
         public int spillY = Integer.MIN_VALUE;
 
+        /** The spilling water falls as ice: an icefall's curtain (falls, where the water freezes). */
+        public boolean icefall;
+
         public int aquiferMin = Integer.MAX_VALUE, aquiferMax = Integer.MIN_VALUE, aquiferRoof;
         public long aquiferId;
 
@@ -110,6 +113,7 @@ public final class Hydro
             stream = channel = false;
             bar = null;
             spillY = Integer.MIN_VALUE;
+            icefall = false;
             channelHead = channelBeyond = channelBank = channelLevee = channelJitter = 0;
             jitterScratch.set(0, 0, 0);
             lakeHold = Double.NaN;
@@ -482,6 +486,14 @@ public final class Hydro
                         maxCut,
                         estuaryLength,
                         estuaryFlare);
+    }
+
+    /**
+     * The rock a fall's lip test reads (falls): set once at world construction, before any build,
+     * by the owner of the geology.
+     */
+    public void lipRock(Falls.Rock rock) {
+        drainage.falls.rock(rock);
     }
 
     /**
@@ -1673,6 +1685,7 @@ public final class Hydro
                     Math.floor(hit.level) - 1 - (hit.depth - 1) * (1 - n * n));
             out.bed = hit.bed;
             out.spillY = Math.max(out.spillY, hit.spill);
+            out.icefall |= hit.icefall;
             return hit.river ? 0 : hit.id;
         }
         // A bar inside a braided bed stands flush with the water; banks ease out from it.

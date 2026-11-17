@@ -5,7 +5,7 @@ import java.util.List;
 
 /** Direct terrain composition. All samples are independent of loading order and neighboring worlds. */
 public final class TerrainMap {
-    public static final int VERSION = 150;
+    public static final int VERSION = 151;
     private final TerrainHeightReference heights;
     private final BaseTerrainMap baseTerrain;
     private final ErosionFilter erosion;
@@ -142,6 +142,7 @@ public final class TerrainMap {
                         hydro.cellBlocks,
                         world);
         geology = new GeologyMap(seed, plates, provinces, volcanic);
+        hydro.lipRock(geology::column);
         floods = new FloodMap(seed, world, this::sampleGeology);
         caves = new CaveMap(seed, heights, world, this::sample, this::sampleWater);
         ores = new OreMap(seed, heights);
