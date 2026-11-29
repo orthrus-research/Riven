@@ -307,6 +307,20 @@ def parser():
     return p
 
 
+def session_jvm(manifest, jvm):
+    """Splices the session's own JVM options (wb play --jvm) into each side's command where the receipt takes a
+    session's options, after the launch's, as every other kind of session places them. The lab's properties and
+    recording go in at the same place later, so they come before these: the session's options have the last word."""
+    given = {}
+    for side in ["server", "client"]:
+        extra = list(jvm.get(side) or [])
+        entry = manifest["commands"][side]
+        at = int(entry["jvm_at"])
+        entry["command"][at:at] = extra
+        given[side] = extra
+    manifest["sessionJvm"] = given
+
+
 def prepare(current, args, workload):
     """The lab's record of a fresh copy of the session's instance, set up for this measurement: the packet
     policy and delivery mode, the observer, the workload and the lab's JVM properties."""
@@ -316,6 +330,7 @@ def prepare(current, args, workload):
     from observability.profiles import packet_policy_capabilities
 
     manifest = riven_manifest(current)
+    session_jvm(manifest, current.record["inputs"].get("jvm") or {})
     if manifest.get("seed") != workload["seed"]:
         raise ValueError(
             f"The workload's seed {workload['seed']} is not the instance's {manifest.get('seed')}"
