@@ -12,6 +12,7 @@ import tomllib
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from unittest import mock
 
 import cubature_tools
@@ -63,6 +64,10 @@ class FakeSession:
         self.receipt = {
             "configure": {"record": {"worldType": "riven", "cubatureDelivery": "PREFETCH"}}
         }
+        self.record: dict[str, Any] = {
+            "id": self.id,
+            "inputs": {"jvm": {"server": [], "client": []}},
+        }
 
     def mod_hashes(self):
         return {
@@ -80,6 +85,10 @@ class FakeSession:
             "jvmProfile": {"collector": "ZGC", "maxHeapMiB": 8192, "arguments": ["-Xmx8G"]},
             "viewDistance": {"horizontal": 12, "vertical": 12, "clientRender": 12},
             "modHashes": self.mod_hashes(),
+            "commands": {
+                side: {"command": [str(self.java), "-Dmember=" + side, "-cp", "x"], "jvm_at": 2}
+                for side in ("server", "client")
+            },
             "labProperties": {},
         }
 
@@ -184,6 +193,22 @@ class Measurement(Fixture):
         write(server / "mods/extra.jar", b"extra")
         with self.assertRaisesRegex(RuntimeError, "mod set changed"):
             measure_pipeline.check(manifest)
+
+    def test_the_sessions_jvm_options_follow_the_launchs_on_each_side(self):
+        self.session.record["inputs"]["jvm"] = {
+            "server": [],
+            "client": ["-Dmember=off", "-Xlog:gc"],
+        }
+        manifest = self.prepared()
+        java = str(self.session.java)
+        self.assertEqual(
+            manifest["commands"]["client"]["command"],
+            [java, "-Dmember=client", "-Dmember=off", "-Xlog:gc", "-cp", "x"],
+        )
+        self.assertEqual(
+            manifest["commands"]["server"]["command"], [java, "-Dmember=server", "-cp", "x"]
+        )
+        self.assertEqual(manifest["sessionJvm"]["client"], ["-Dmember=off", "-Xlog:gc"])
 
     def test_a_world_is_adopted_only_from_an_instance_with_the_same_definitions(self):
         source = self.root / "instances/map-10k"
