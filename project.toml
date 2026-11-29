@@ -213,9 +213,11 @@ cwd = "{root}"
 # The smallest game Riven is played in: Riven, Cubature and Quadrature only, on Cubature's shipping world (G1 on a
 # 10 GiB heap, [launch.shipping] in Cubature's project.toml), with the same configure script, parameters and tour
 # rules as [launch.default]. Without Fugue and Scalar, launch/configure.py turns the loader's check for them off.
+# Workbench's drive agent (wbdrive, a third entry) is in it so a tour view can fly a route: it does nothing else.
 [launch.bench]
-members = ["riven:mod@both", "cubature:mod@both", "quadrature:mod@client"]
+members = ["riven:mod@both", "cubature:mod@both", "quadrature:mod@client", "wbdrive@client"]
 runtime = "cleanroom"
+jvm = { client = ["-Dwb.driver=true"] }
 base = "cubature:shipping"
 configure = "launch/configure.py"
 place = { "riven:mod@both" = "riven.jar" }
