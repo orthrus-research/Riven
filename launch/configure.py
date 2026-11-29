@@ -4,7 +4,7 @@ lab.build runs this script (``[launch.default] configure``) after the launch's m
 (``cubature:standalone``) is written, and only on a machine whose ``[lab] trusted`` names Riven. It makes Riven's
 own changes to the base: the world's height range from the height reference packaged in
 riven.jar, Riven's level type and layout scale, Cubature's delivery settings, fancy graphics, no splash screen, and
-Forge's normal compatibility check.
+Forge's compatibility check (on where its recommended mods are members).
 
 ``configure(instance, launch, params, placed)``: ``instance`` is the template's folder (``server/`` and ``client/``),
 ``launch`` the launch file's document, ``params`` the launch's params with the request's over them (typed by
@@ -29,6 +29,16 @@ def _product(launch: dict[str, Any], placed: dict[str, dict[str, Path]]) -> Path
     if len(products) != 1:
         raise RuntimeError("the launch must name its product once")
     return placed[products[0]]["server"]
+
+
+# The loader's recommended compatibility mods, as members name them (third entries in the set).
+COMPATIBILITY_MODS = ("fugue", "scalar")
+
+
+def _compatibility_mods(launch: dict[str, Any]) -> bool:
+    """Whether every recommended compatibility mod is a member of the launch."""
+    names = {str(m["member"]).split("@", 1)[0].split(":", 1)[0] for m in launch["members"]}
+    return all(mod in names for mod in COMPATIBILITY_MODS)
 
 
 def _world_height(config: Path, allocation: dict[str, Any]) -> None:
@@ -60,6 +70,7 @@ def configure(
     if not 0.5 <= scale <= 8:
         raise ValueError("scale must be 0.5..8")
     spawn_animals = bool(params.get("spawn_animals", False))
+    compatibility = _compatibility_mods(launch)
     capture = bool(params.get("capture", False))
 
     with zipfile.ZipFile(_product(launch, placed)) as jar:
@@ -102,9 +113,12 @@ def configure(
                 1,
             )
         )
-        # Both recommended compatibility mods are present: keep the loader's normal check.
+        # The loader checks for its recommended compatibility mods: keep the check where both are
+        # members, and turn it off for a launch without them, which would otherwise stop at its warning.
         (home / "config/forge_early.cfg").write_text(
-            "general {\n    B:DISABLE_PATCH_MOD_CHECK=false\n}\n"
+            "general {\n    B:DISABLE_PATCH_MOD_CHECK="
+            + ("false" if compatibility else "true")
+            + "\n}\n"
         )
         if home is client:
             # Forge's splash screen draws from its own thread and crashes natively with Quadrature
@@ -141,4 +155,5 @@ def configure(
         "definitions": definitions,
         "cubatureDelivery": delivery,
         "captureInitialView": capture,
+        "patchModCheck": compatibility,
     }

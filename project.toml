@@ -209,3 +209,27 @@ cwd = "{root}"
 summary = "tools/pregenerate_map.py verify: every saved target slot of the instance's pregeneration counted, a sample decoded"
 command = ["{python}", "{root}/tools/pregenerate_map.py", "verify"]
 cwd = "{root}"
+
+# The smallest game Riven is played in: Riven, Cubature and Quadrature only, on Cubature's shipping world (G1 on a
+# 10 GiB heap, [launch.shipping] in Cubature's project.toml), with the same configure script, parameters and tour
+# rules as [launch.default]. Without Fugue and Scalar, launch/configure.py turns the loader's check for them off.
+[launch.bench]
+members = ["riven:mod@both", "cubature:mod@both", "quadrature:mod@client"]
+runtime = "cleanroom"
+base = "cubature:shipping"
+configure = "launch/configure.py"
+place = { "riven:mod@both" = "riven.jar" }
+failures = ["Failed to connect to server: .*", "Riven view unsettled: .*"]
+
+[launch.bench.params]
+seed = 8675309
+scale = { type = "float", default = 1.0, min = 0.5, max = 8, summary = "the layout scale, kept in the world's generator settings" }
+delivery = { type = "string", default = "PREFETCH", choices = ["BASELINE", "MAINTENANCE", "SAVE", "PREFETCH"], summary = "Cubature's cube delivery mode" }
+preview_threads = { type = "int", min = -1, max = 16, summary = "Cubature's preview threads; unset keeps its own" }
+spawn_animals = { type = "bool", default = false }
+capture = { type = "bool", default = false, summary = "a 2560x1440 client for captures" }
+
+[launch.bench.tour]
+setup = ["gamerule spawnRadius 0", "gamerule doDaylightCycle false", "time set 6000", "weather clear 1000000"]
+client_jvm = ["-Driven.tour=true", "-Driven.capture=true", "-Driven.captureTicks=400"]
+captured = "Riven view captured"

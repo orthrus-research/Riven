@@ -70,9 +70,21 @@ class Configure(unittest.TestCase):
         self.assertEqual(
             (self.root / "client/config/splash.properties").read_text(), "enabled=false\n"
         )
-        self.assertIn("=false", (self.root / "server/config/forge_early.cfg").read_text())
+        # A launch without Fugue and Scalar turns the loader's check for them off.
+        self.assertIn("=true", (self.root / "server/config/forge_early.cfg").read_text())
+        self.assertFalse(record["patchModCheck"])
         self.assertEqual(record["layoutScale"], 2.0)
         self.assertEqual(record["definitions"]["riven-biomes.json"]["revision"], 3)
+
+    def test_the_compatibility_check_stays_on_with_fugue_and_scalar(self):
+        self.launch["members"] += [{"member": "fugue@both"}, {"member": "scalar@both"}]
+        record = self.run_configure()
+        for side in ("server", "client"):
+            self.assertIn(
+                "B:DISABLE_PATCH_MOD_CHECK=false",
+                (self.root / side / "config/forge_early.cfg").read_text(),
+            )
+        self.assertTrue(record["patchModCheck"])
 
     def test_defaults_and_refusals(self):
         record = self.run_configure()
