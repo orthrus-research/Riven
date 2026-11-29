@@ -23,11 +23,10 @@ what is specific to Riven. For a change to generated terrain, open an issue firs
   [docs/DECISIONS.md](docs/DECISIONS.md) (Preparation within bounds). Cubature's worker pools
   change timing, never content.
 - **One owner per placement.** Riven decides every block in its worlds; no other mod's world
-  generator runs there (`useVanillaChunkWorldGenerators=false`). Native cubes and the Distant
-  Horizons preview share one sampler and one set of block rules, so a new fluid, light emitter or
+  generator runs there (`useVanillaChunkWorldGenerators=false`). Native cubes and the distant
+  preview share one sampler and one set of block rules, so a new fluid, light emitter or
   decoration needs matching preview support before distant parity is claimed.
-- **Upstream stays upstream.** Distant Horizons and Cleanroom are used as official, unmodified
-  releases. Distant Horizons behavior changes only through Cubature's Mixins or ASM.
+- **Upstream stays upstream.** Cleanroom is used as an official, unmodified release.
 
 ## Licensing
 

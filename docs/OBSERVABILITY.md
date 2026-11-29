@@ -110,7 +110,7 @@ $env:LAB_DRIVER_ARGS = "--mode diagnostic"; wb play --driver capture
 ```
 
 `capture --mode timing` disables JFR and additional packet/render stage
-instrumentation. The same bounded worker counters remain on both variants.
+instrumentation.
 `doctor` checks each member of the launch file in the Store, without starting
 anything; a capture runs it on the session's own files first. A candidate Riven or
 Cubature is a stand-in of the launch (`wb play --with <project>=<folder>`), not a
@@ -225,9 +225,8 @@ A capture's record holds its setup (delivery mode, view distance, a `--world-fro
 client processes' start time, peak working set and CPU, and per scenario: server tick and frame
 time (p50, p95, p99, max, mean and counts over 50 ms or 16.7 ms), client tick and render work,
 delivered cubes and payload, loads, unloads and saves, save submission and blocking flush with
-the storage spans' p99 and max where storage diagnostics ran, and, for a run that kept a DH LOD
-trace, LOD delivery (DH LOD stage trace). A pregeneration record holds its run time and
-the job's throughput, save time, peak heap and world size.
+the storage spans' p99 and max where storage diagnostics ran. A pregeneration record holds its
+run time and the job's throughput, save time, peak heap and world size.
 
 ```powershell
 .local/observability-venv/Scripts/python.exe -B tools/riven_observe.py telemetry backfill
@@ -243,42 +242,10 @@ names instances and artifacts and stays local.
 
 `telemetry tables --output <directory>` writes four flat JSON row tables for the run ledger
 dashboard: `runs.json` (one row per ledger record), `scenarios.json` (one per scenario: tick and
-frame percentiles, cubes, saves, LOD coverage), `ci-runs.json` (one per actions run kept in `.local/actions`,
+frame percentiles, cubes, saves), `ci-runs.json` (one per actions run kept in `.local/actions`,
 read from its `summary.json`) and `ci-jobs.json` (one per job of those runs). Unlike the export these rows
 are private: they name instances, builds, commits and failure messages. Times are UTC; CI run ids
 are local time and are converted.
-
-## DH LOD stage trace
-
-The lab's `LabLodTrace` recorded each DH section's path through generation, delivery and
-rendering, on both JVMs, while instances ran Distant Horizons. Distant Horizons is not carried
-forward, so no instance records one now; the report still reads the traces kept from then
-(`<instance>/lod-trace` from a capture, `<instance>/lod-traces/<start time>` from a play):
-
-- `python tools/riven_observe.py lod <trace-dir> --output <new-dir> [--window auto|all|lab]`
-  writes `lod-report.json`, `lod-report.txt` and, with the observability venv, `lod-timeline.png`
-  (throughput, client quad-tree queue depths, player speed) and `lod-stages.png`.
-
-Server stages: request received, generation queued, generation started, preview executor wait,
-preview sampling (Cubature's sampler time per tile), generation finished, payload encoded (with
-bytes), response sent after DH's bandwidth pacing. Client stages: network queue wait, request
-round trip, retrieval done, data reload queued, build queue wait, mesh build, GPU upload (empty or
-with geometry) and render-state changes (enabled, can render, upload complete), plus the quad
-tree's enabled, missing, queued and waiting-to-load counts at 4 Hz and the player position at 2 Hz.
-Stages are tabulated per detail level. A parent counts as promoted once all four children have
-rendered; the report gives that delay from the last child's creation and names the last child's
-slower phase (awaiting data and build, or selection after upload). Sections that first uploaded
-empty are counted, since those draw nothing until their data arrives. Each generated tile is also
-placed as it reached the client: the share of it the native view (the instance's horizontal view
-distance) already covered, and whether it lay ahead of, beside or behind the player's travel over
-the second before, with its wanted-to-arrival time. Covered tiles were wasted work.
-
-Each side's times are its own monotonic clock. Client/server stages (send to receive, response to
-receive) align through each JVM's wall-clock origin, about a millisecond on one machine. Events
-queue without blocking; drops, a reached cap and an unclosed trace (a killed process loses its
-last second, as when a tour ends its client) are reported as warnings. Positions are DH's packed
-section positions, so stages match by position, not by request identity. The observer's
-injections are exact DH 3.3.3 names, all required.
 
 Analysis commands also accept `--no-charts` for a standard-library-only
 readout. Nonzero exits indicate invalid inputs, a native failure or analysis
@@ -286,8 +253,8 @@ failure; retained evidence is not replaced. Never reuse an output directory.
 
 ## Preview survey
 
-The lab's `cubiclab preview-survey` samples the overworld's DH preview over a square window at
-each footprint as Cubature's generator does, writing per-footprint rasters (top, ground top, water
+The lab's `cubiclab preview-survey` samples the overworld's terrain preview over a square window
+at each footprint, one column at each cell's integer centre, writing per-footprint rasters (top, ground top, water
 top, topmost kind) and each tile's CPU time. `tools/preview_survey.py` runs it on a copy of a
 capture's server with a chosen Riven jar, so the source capture is never touched:
 

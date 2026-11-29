@@ -209,21 +209,6 @@ def adopt_world(manifest, source):
     print(f"Copied {size / 1e9:.1f} GB of world from {source}", flush=True)
 
 
-def set_cubature_option(home, kind, name, value):
-    """One line of Cubature's general config section, replaced or added."""
-    path = Path(home) / "config/cubicchunks.cfg"
-    text = path.read_text(encoding="utf-8")
-    line = f"    {kind}:{name}={value}"
-    pattern = rf"^\s*{kind}:{name}=.*$"
-    if re.search(pattern, text, flags=re.M):
-        text = re.sub(pattern, line, text, flags=re.M)
-    else:
-        text, count = re.subn(r"general\s*\{", "general {\n" + line, text, count=1)
-        if count != 1:
-            raise RuntimeError("Expected one CubicChunks general config section: " + str(path))
-    path.write_text(text, encoding="utf-8")
-
-
 def add_observer(manifest, observer, reason):
     """The lab observer in both sides' mods, recorded with the mod hashes."""
     for side in ["server", "client"]:
@@ -293,13 +278,6 @@ def parser():
         help="Soft whole-cube packet byte target; zero disables",
     )
     p.add_argument(
-        "--preview-threads",
-        type=int,
-        choices=range(-1, 17),
-        metavar="-1..16",
-        help="Cubature previewThreads; unset keeps the instance's",
-    )
-    p.add_argument(
         "--world-from",
         type=Path,
         help="start from a full copy of this stopped instance's world (a pregenerated instance's folder)",
@@ -340,8 +318,6 @@ def prepare(current, args, workload):
         home = Path(manifest[side])
         # The config file selects the delivery mode; Cubature reads it as the server starts.
         configured = lab_profiles.configure_cube_experiments(home, policy)
-        if args.preview_threads is not None:
-            set_cubature_option(home, "I", "previewThreads", args.preview_threads)
     manifest["cubatureDelivery"] = policy.delivery_mode
     manifest["cubeExperiments"] = configured
     manifest["packetPolicyCapabilities"] = capabilities
@@ -362,7 +338,6 @@ def prepare(current, args, workload):
         "cubiclab.storageTraceCapacity": "500000" if args.lifecycle_diagnostics else "120000",
         "cubiclab.renderDiagnostics": str(args.diagnostic).lower(),
         "cubiclab.fullViewRenderReady": str(args.render_ready).lower(),
-        "cubiclab.threadCosts": "true",
     }
     if not any(m["name"] == "quadrature" for m in current.launch["members"]):
         # Cubature's client stops at loading without Quadrature, which draws cubic worlds. A
@@ -466,16 +441,6 @@ def main(argv=None):
                 raise RuntimeError(
                     "Observed server packet policy differs from the frozen declaration"
                 )
-            for captured in [server, client]:
-                counters = captured.get("threadCosts", {})
-                if not counters.get("threads"):
-                    continue  # Neither side runs worker threads the observer counts.
-                if (
-                    not counters.get("enabled")
-                    or not counters.get("threads")
-                    or any(not row.get("available") for row in counters["threads"])
-                ):
-                    raise RuntimeError("Worker CPU/allocation counters were unavailable")
             if server["scenario"] == "full-view":
                 geometry = client["fullView"]["geometry"]
                 actual = [geometry[key] for key in ["x", "y", "z", "yaw", "pitch"]]

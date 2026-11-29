@@ -183,9 +183,7 @@ the adapted kernel remains MIT.
 - Cubature is a separate fork with retained CubicChunks MIT and Forge-derived
   LGPL-2.1 material. Its notices, sources and distribution obligations are
   separate from Riven's NRR grant.
-- Distant Horizons is an official upstream dependency with its own LGPL and
-  component licenses. Cubature's runtime patches do not erase those terms.
-  Cleanroom, Fugue, Scalar and Minecraft also retain their own terms.
+- Cleanroom, Fugue, Scalar and Minecraft retain their own terms.
 
 Riven's conceptual references and voluntary credits remain in the README.
 No FT's Geology or SeedGen code, translated implementation or assets are

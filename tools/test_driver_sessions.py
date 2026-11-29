@@ -169,14 +169,13 @@ class Measurement(Fixture):
             return measure_pipeline.prepare(self.session, args, workload)
 
     def test_the_copy_gets_the_observer_workload_and_packet_policy_and_passes_its_checks(self):
-        manifest = self.prepared("--cube-packet-cubes", "64", "--preview-threads", "4")
+        manifest = self.prepared("--cube-packet-cubes", "64")
         server = Path(manifest["server"])
         self.assertEqual(
             manifest["modHashes"]["client"]["cubicchunks-lab.jar"], digest(self.observer)
         )
         self.assertTrue((server / "config/cubiclab-workload.json").is_file())
         self.assertEqual(manifest["cubeExperiments"]["maxCubePacketCubes"], "64")
-        self.assertIn("I:previewThreads=4", (server / "config/cubicchunks.cfg").read_text())
         self.assertEqual(manifest["cubatureDelivery"], "BASELINE")
         self.assertEqual(manifest["sourceArtifact"]["sha256"], digest(server / "mods/riven.jar"))
         self.assertEqual(manifest["generator"], {"worldType": "riven"})

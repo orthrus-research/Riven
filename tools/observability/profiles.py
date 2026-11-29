@@ -171,7 +171,6 @@ def doctor(riven, cubature=None, observer=None, check_java=True, launch=None):
     if observer.is_file():
         with zipfile.ZipFile(observer) as jar:
             for name in [
-                "LabThreadCosts",
                 "LabMixinConnector",
                 "LabRenderDiagnostics",
                 "LabFullViewRenderReady",

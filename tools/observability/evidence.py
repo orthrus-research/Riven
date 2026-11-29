@@ -138,30 +138,6 @@ def verify_snapshots(phase, result) -> dict[str, Any]:
     }
 
 
-def worker_costs(capture):
-    counters = capture.get("threadCosts", {})
-    threads = counters.get("threads", [])
-    if not counters.get("enabled") or not threads or counters.get("elapsedNanos", 0) <= 0:
-        return {"available": False, "reason": "No complete DH worker counter window"}
-    if any(not row.get("available") for row in threads):
-        return {
-            "available": False,
-            "reason": "A selected worker/counter was unavailable",
-            "threads": threads,
-        }
-    if any(row.get("cpuNanos", -1) < 0 or row.get("allocatedBytes", -1) < 0 for row in threads):
-        raise ValueError("Negative DH worker counter delta")
-    elapsed = counters["elapsedNanos"]
-    return {
-        "available": True,
-        "threads": threads,
-        "elapsedNanos": elapsed,
-        "cpuPercentOfOneCore": 100 * sum(r["cpuNanos"] for r in threads) / elapsed,
-        "allocationMBps": sum(r["allocatedBytes"] for r in threads) * 1000 / elapsed,
-        "scope": counters.get("scope"),
-    }
-
-
 def logs(phase):
     rows = []
     for side in ["server", "client"]:
@@ -276,13 +252,6 @@ def inspect_run(value):
             except (KeyError, ValueError, OSError) as error:
                 row[side] = {"unavailable": str(error), "rows": []}
                 row["errors"].append(side + ": " + str(error))
-            try:
-                row[side]["workers"] = worker_costs(capture)
-            except (ValueError, KeyError) as error:
-                row[side]["workers"] = {"available": False, "reason": str(error)}
-                row["errors"].append(side + ": " + str(error))
-            if not row[side]["workers"]["available"]:
-                row["warnings"].append(side + ": DH worker counters unavailable")
         row["cubeResidencySeconds"] = None
         if name == "full-view":
             view = client.get("fullView", {})
@@ -341,7 +310,7 @@ def inspect_run(value):
         "logs": logs(phase),
         "manifest": manifest,
         "result": result,
-        "scope": "Native tick/frame intervals and cube residency; physical presentation and complete DH coverage are not measured.",
+        "scope": "Native tick/frame intervals and cube residency; physical presentation and distant terrain are not measured.",
     }
 
 
@@ -496,12 +465,6 @@ def compare_runs(baseline, candidate, treatment, diagnostic_screen=False):
             "serverTickP99Ms": lambda s: s["server"]["p99Ms"],
             "frameIntervalP99Ms": lambda s: s["client"]["p99Ms"],
             "cubeResidencySeconds": lambda s: s["cubeResidencySeconds"],
-            "serverQueueCpuPercentOfOneCore": lambda s: s["server"]["workers"].get(
-                "cpuPercentOfOneCore"
-            ),
-            "clientQueueCpuPercentOfOneCore": lambda s: s["client"]["workers"].get(
-                "cpuPercentOfOneCore"
-            ),
         }
         for metric, getter in getters.items():
             pairs = [

@@ -12,7 +12,6 @@
     {"owner": "cubature", "class": "io.github.opencubicchunks.cubicchunks.core.server.CubeProviderServer", "method": "calculateDiffuseSkylight", "stage": "cubature.lighting"},
     {"owner": "cubature", "class": "io.github.opencubicchunks.cubicchunks.core.server.PlayerCubeMap", "method": "func_72693_b", "stage": "cubature.delivery"},
     {"owner": "cubature", "class": "io.github.opencubicchunks.cubicchunks.core.network.PacketCubes", "method": "toBytes", "stage": "cubature.encode"},
-    {"owner": "cubature", "class": "io.github.opencubicchunks.cubicchunks.core.network.PacketCubes", "method": "fromBytes", "stage": "cubature.decode"},
-    {"owner": "cubature", "class": "io.github.opencubicchunks.cubicchunks.core.compat.distanthorizons.CubicTerrainPreviewGenerator", "method": "lambda$generateLod$0", "stage": "riven.distantPreview"}
+    {"owner": "cubature", "class": "io.github.opencubicchunks.cubicchunks.core.network.PacketCubes", "method": "fromBytes", "stage": "cubature.decode"}
   ]
 }

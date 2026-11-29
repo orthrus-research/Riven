@@ -48,7 +48,7 @@ import java.util.function.Supplier;
  * one; generator code and content are unchanged. Memos without a SharedBuild report slot
  * replacements only.
  *
- * <p>Demand per player: columns every farStep blocks out to radius (the Distant Horizons reach)
+ * <p>Demand per player: columns every farStep blocks out to radius (the distant reach)
  * and every nearStep blocks out to near (the native view), nearest first, in tasks of task columns
  * dealt round-robin across players to a pool of threads. Passes: cold (first demand), repeat (the
  * same demand again, so any build is a capacity miss) and moved (each player displaced by move

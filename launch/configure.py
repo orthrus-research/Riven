@@ -8,7 +8,7 @@ Forge's normal compatibility check.
 
 ``configure(instance, launch, params, placed)``: ``instance`` is the template's folder (``server/`` and ``client/``),
 ``launch`` the launch file's document, ``params`` the launch's params with the request's over them (typed by
-project.toml: ``delivery``, ``preview_threads``, ``scale``, ``spawn_animals``, ``capture``), and ``placed`` each
+project.toml: ``delivery``, ``scale``, ``spawn_animals``, ``capture``), and ``placed`` each
 member's placed file by side. What it returns is kept in instance.json under ``configure.record``.
 """
 
@@ -53,9 +53,6 @@ def configure(
     delivery = str(params.get("delivery", "PREFETCH")).upper()
     if delivery not in DELIVERY_MODES:
         raise ValueError("delivery must be one of " + ", ".join(DELIVERY_MODES))
-    preview_threads = params.get("preview_threads")
-    if preview_threads is not None and not -1 <= int(preview_threads) <= 16:
-        raise ValueError("preview_threads must be -1..16")
     scale = float(params.get("scale", 1.0))
     if not 0.5 <= scale <= 8:
         raise ValueError("scale must be 0.5..8")
@@ -91,13 +88,7 @@ def configure(
         config.write_text(
             text.replace(
                 "general {",
-                "general {\n    B:useVanillaChunkWorldGenerators=false"
-                + (
-                    f"\n    I:previewThreads={preview_threads}"
-                    if preview_threads is not None
-                    else ""
-                )
-                + "\n    S:deliveryMode="
+                "general {\n    B:useVanillaChunkWorldGenerators=false\n    S:deliveryMode="
                 + delivery,
                 1,
             )

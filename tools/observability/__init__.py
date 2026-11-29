@@ -1,1 +1,1 @@
-"""Optional Riven/Cubature/DH evidence tools; no production runtime dependency."""
+"""Optional Riven/Cubature evidence tools; no production runtime dependency."""

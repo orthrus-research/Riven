@@ -43,7 +43,7 @@ SEMANTICS = {
     "outliers": "Overlapping method spans, pauses and samples are diagnostic leads, not proof of cause. Method overlaps are unioned within each stage, not across stages.",
     "clocks": "Each process uses its own native UTC/monotonic anchor. Cross-process calendar alignment is approximate and does not measure transport latency.",
     "requestIdentity": "Method traces contain no coordinates or unique cross-JVM request IDs. Packet fingerprints remain separate hints.",
-    "endpoint": "Native residency, native renderer readiness and DH rendering calls are distinct from complete distant coverage and physical presentation.",
+    "endpoint": "Native residency and native renderer readiness are distinct from complete distant coverage and physical presentation.",
     "coverage": "The first/last retained event envelope is checked against each window. It can detect a trimmed prefix/suffix; it does not prove uninterrupted interior recording or absence of missed/sub-threshold events.",
 }
 
@@ -62,8 +62,6 @@ def stage_name(stack):
         # cc.orthrus.riven since 2026-10-28; older captures name supersymmetry.riven.
         if name.startswith(("cc.orthrus.riven.", "supersymmetry.riven.")):
             return "Riven"
-        if name.startswith("com.seibel.distanthorizons."):
-            return "Distant Horizons"
         if name.startswith("io.github.opencubicchunks.cubicchunks."):
             return "Cubature"
         if name.startswith("cubicchunks.regionlib."):
@@ -136,13 +134,7 @@ def aggregate(events, windows, side, targets=None, limit=LIMIT):
                 stage == "server.tick"
                 or "net.minecraft.server.MinecraftServer.func_71217_p" in stack
             )
-        ) or (
-            side == "client"
-            and (
-                stage in ("dh.render", "dh.renderDeferred")
-                or "net.minecraft.client.Minecraft.func_71411_J" in stack
-            )
-        ):
+        ) or (side == "client" and "net.minecraft.client.Minecraft.func_71411_J" in stack):
             primary_threads.add(thread_key)
         selected = []
         for name, result in results.items():

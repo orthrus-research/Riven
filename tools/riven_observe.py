@@ -2,8 +2,8 @@
 
 capture is a Workbench driver session (wb play --driver capture): measure_pipeline.py on a fresh copy of the
 session's instance, with the mode's instrumentation; its options go in LAB_DRIVER_ARGS. doctor checks the artifacts a
-capture would use without starting anything; inspect, trace, compare and lod read retained evidence, and telemetry
-keeps the run ledger."""
+capture would use without starting anything; inspect, trace and compare read retained evidence, and telemetry keeps
+the run ledger."""
 
 import argparse
 import json
@@ -79,13 +79,6 @@ def main(argv=None):
     )
     capture.add_argument("--cube-packet-bytes", type=int, default=0)
     capture.add_argument(
-        "--preview-threads",
-        type=int,
-        choices=range(-1, 17),
-        metavar="-1..16",
-        help="Cubature previewThreads, the server's preview pool; unset keeps Cubature's default",
-    )
-    capture.add_argument(
         "--world-from",
         help="start from a full copy of this stopped instance's world (a pregenerated instance's folder)",
     )
@@ -99,20 +92,6 @@ def main(argv=None):
             "--output", type=Path, required=True, help="New local evidence directory"
         )
         command.add_argument("--no-charts", action="store_true")
-    lod = commands.add_parser(
-        "lod", help="Stage latencies, promotions and throughput from a DH LOD trace directory"
-    )
-    lod.add_argument(
-        "trace", type=Path, help="A lod-trace directory with lod-client/lod-server files"
-    )
-    lod.add_argument("--output", type=Path, required=True, help="New local evidence directory")
-    lod.add_argument(
-        "--window",
-        choices=["auto", "all", "lab"],
-        default="auto",
-        help="lab: only between the lab job's start and finish marks; auto: lab when marked, else all",
-    )
-    lod.add_argument("--no-charts", action="store_true")
     compare = commands.add_parser(
         "compare", help="Compare exact controls and declared source treatment"
     )
@@ -221,8 +200,6 @@ def main(argv=None):
         if args.delivery_trace:
             options.append("--delivery-trace")
         options += ["--delivery-experiment", args.delivery_experiment]
-        if args.preview_threads is not None:
-            options += ["--preview-threads", str(args.preview_threads)]
         if args.world_from:
             options += ["--world-from", str(args.world_from)]
         if args.storage:
@@ -235,17 +212,6 @@ def main(argv=None):
 
     if args.output.exists():
         raise ValueError("Output already exists; select a new evidence directory")
-    if args.command == "lod":
-        from observability.lod import lod_report
-
-        result = lod_report(args.trace, args.output, args.window, charts=not args.no_charts)
-        print(result["text"])
-        print(
-            json.dumps(
-                {"output": str(args.output.resolve()), "warnings": result["warnings"]}, indent=2
-            )
-        )
-        return 0
     if args.command == "compare":
         before = [inspect_run(path) for path in args.baseline]
         after = [inspect_run(path) for path in args.candidate]

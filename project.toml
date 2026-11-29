@@ -174,7 +174,6 @@ failures = ["Failed to connect to server: .*", "Riven view unsettled: .*"]
 seed = 8675309
 scale = { type = "float", default = 1.0, min = 0.5, max = 8, summary = "the layout scale, kept in the world's generator settings" }
 delivery = { type = "string", default = "PREFETCH", choices = ["BASELINE", "MAINTENANCE", "SAVE", "PREFETCH"], summary = "Cubature's cube delivery mode" }
-preview_threads = { type = "int", min = -1, max = 16, summary = "Cubature's preview threads; unset keeps its own" }
 spawn_animals = { type = "bool", default = false }
 capture = { type = "bool", default = false, summary = "a 2560x1440 client for captures" }
 
