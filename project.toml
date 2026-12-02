@@ -62,14 +62,16 @@ steps = [["{gradle}", "assemble", "compileDiagnosticsJava", "--console=plain"]]
 description = "Generated terrain matches the golden atlas digests, with determinism verified"
 inputs = ["src/main/java/cc/orthrus/riven/worldgen/**/*.java", "src/main/java/cc/orthrus/riven/contrib/**/*.java", "src/main/resources/*.json", "tools/run_check.py", "tools/atlas/build.py", "tools/set_store.py", "tools/atlas_golden.py", "tools/atlas-golden.json", "tools/atlas/*.py", "tools/terrain_atlas.py", "tools/checks/TerrainAtlas.java"]
 share = 0.5
-memory = 16
+# The sampler JVM's heap is the three largest windows' heaps at once (tools/atlas/build.py, --jobs 3), each at least
+# 8 GB: 24 GB, and it peaked at 22.1 GB; a sandboxed run's container is sized from this.
+memory = 26
 priority = 10
 steps = [{ name = "golden digests", run = ["{python}", "tools/atlas_golden.py", "check", "--verify"] }]
 
 [checks.atlas-golden-profile]
 description = "atlas-golden with every window resampled and a timed second pass over its built plans"
 share = 0.5
-memory = 16
+memory = 26  # the same sampler as atlas-golden
 priority = 10
 steps = [{ name = "golden digests", run = ["{python}", "tools/atlas_golden.py", "check", "--verify", "--profile"] }]
 
