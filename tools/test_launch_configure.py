@@ -54,13 +54,13 @@ class Configure(unittest.TestCase):
         )
 
     def test_the_world_and_client_take_rivens_settings(self):
-        record = self.run_configure(scale=2.0, delivery="save", preview_threads=4)
+        record = self.run_configure(scale=2.0, delivery="save")
         cubic = (self.root / "server/config/cubicchunks.cfg").read_text()
         self.assertIn("I:defaultMinHeight=-2048", cubic)
         self.assertIn("I:defaultMaxHeight=4096", cubic)
         self.assertIn("S:deliveryMode=SAVE", cubic)
         self.assertIn(
-            "I:previewThreads=4", (self.root / "client/config/cubicchunks.cfg").read_text()
+            "S:deliveryMode=SAVE", (self.root / "client/config/cubicchunks.cfg").read_text()
         )
         properties = (self.root / "server/server.properties").read_text()
         self.assertIn("level-type=riven", properties)

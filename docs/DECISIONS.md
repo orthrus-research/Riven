@@ -7,9 +7,8 @@ history lives in git and [CHANGELOG.md](../CHANGELOG.md).
 ## Standing
 
 - **2026-10-19. Project boundaries.** Riven owns terrain content; Cubature owns cubic
-  scheduling, lighting, lifetime, storage, delivery and DH integration; DH stays the official
-  upstream JAR; Cleanroom stays official and unchanged. Full text:
-  [PROJECT-COMMITMENTS.md](PROJECT-COMMITMENTS.md).
+  scheduling, lighting, lifetime, storage and delivery; Cleanroom stays official and unchanged.
+  Full text: [PROJECT-COMMITMENTS.md](PROJECT-COMMITMENTS.md).
 - **2026-10-19. Fork name.** The CubicChunks fork is publicly named Cubature to avoid confusion
   with upstream. Compatibility IDs, packages and save formats keep their `cubicchunks` names. It
   is published as `orthrus-research/Cubature`, a GitHub fork of OpenCubicChunks/CubicChunks.
@@ -224,14 +223,6 @@ history lives in git and [CHANGELOG.md](../CHANGELOG.md).
   fixed numbers tuned on the development workstation (an i9-13900K, 24 cores and 32 threads).
   This is a design assumption; measurements run on the workstation as it is.
 
-- **Own the Distant Horizons pipeline.** DH 3.3.3 is the long-term base; few upstream updates
-  are expected. Cubature takes ownership of DH's generation, scheduling and delivery behavior
-  and tunes it, preferring code we control over DH's defaults wherever we can change it: its own
-  code where DH's API allows, Mixins or ASM on DH otherwise (each patch under DH's LGPL-3.0-only
-  terms, bound to 3.3.3). A fork stays possible if patching stops being enough; it would need its
-  own decision, since it supersedes the commitment that this project maintains no derivative DH
-  distribution ([PROJECT-COMMITMENTS.md](PROJECT-COMMITMENTS.md)).
-
 - **Cubature supplies Riven's in-build executor.** Riven's in-build parallelism (drainage scans
   and network builds, hydrology plan builds, and any later parallel regional build) runs on an
   executor that Cubature supplies. Cubature sizes it from the processor count inside its worker
@@ -245,7 +236,7 @@ history lives in git and [CHANGELOG.md](../CHANGELOG.md).
 
 - **Preparation within bounds.** Preparing pure regional plans before a worker needs them is
   encouraged: hydrology plans, drainage networks and region tiles built ahead of the players'
-  motion, the native view and Distant Horizons' reach, on Cubature's bounded pool. Preparation
+  motion, the native view and distant terrain's reach, on Cubature's bounded pool. Preparation
   becomes too planned, and stops, when any of these holds:
   - it changes content, or lets a result depend on what was prepared or in what order (prepared
     values are the same pure functions, published through the same bounded memos);
@@ -257,13 +248,6 @@ history lives in git and [CHANGELOG.md](../CHANGELOG.md).
     would be evicted.
 
   Order-dependent state and unbounded memory stay forbidden.
-
-- **Bounded pools for preview sampling.** Cubature may run one bounded preview pool per server
-  in place of DH's World Gen executor for Distant Horizons preview sampling, sized from the
-  processor count and paced by its own governor (Cubature `docs/LOD-DELIVERY.md`, step 3). DH
-  still chooses which tile comes next and owns its request limits, propagation, persistence and
-  delivery. The pool changes when previews are produced, never their content, and the native view
-  still comes first.
 
 - **Cleanroom on Java 25 and later only.** Riven and Cubature target the latest Cleanroom on Java
   25 or 26, and no Java 8 compatibility will ship. There is no Forge 14.23.5.2860 / Java 8 build,
@@ -398,14 +382,14 @@ history lives in git and [CHANGELOG.md](../CHANGELOG.md).
 
 - **Full worldgen ownership** (proposal "Riven full worldgen ownership", revision 2). Riven owns
   every placement in its worlds: its own `riven:` biomes, its own feature engine and shape models,
-  and composable resource mappings that bind features to any installed mod's blocks, so the DH
-  preview draws the same models without extra LOD cost. Riven depends on no other mod for content:
+  and composable resource mappings that bind features to any installed mod's blocks, so the distant
+  preview draws the same models without extra cost. Riven depends on no other mod for content:
   it places every soil, tree, plant, reed, water plant, cactus and pumpkin itself, and Biomes O'
   Plenty, which had lent decoration and blocks while Riven's own were made, has no role, no code
   in Riven (terrain-v124) and no pin: no prepared instance or CI run installs it. No biome decorator runs (terrain-v123): population is Riven's own, a chunk's first animals
   (`riven-population.json`), which writes no block and reads only the cube it spawns into and the
   cubes above and below, so no content depends on the order cubes populate in; terrain, water and
-  biome identity stay pure, and Distant Horizons previews draw the same boulders, trees and ground cover as native cubes.
+  biome identity stay pure, and distant previews draw the same boulders, trees and ground cover as native cubes.
 - **Per-world definitions.** Mapping layers (Riven defaults, integration layers for loaded mods,
   pack layers in `config/riven/mappings/`) resolve once, when a world is created, into its snapshot
   (`data/riven/definitions.json`); the world generates from that snapshot for life, and a small

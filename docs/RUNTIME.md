@@ -116,7 +116,7 @@ GTCEuR. A launch is resolved for a committed tree CI has built; `--with <project
 of a member and marks the session as not evidence. The instance starts from Cubature's standalone world, and
 `launch/configure.py` makes Riven's changes on a machine whose `[lab] trusted` names Riven: the world's height range,
 Riven's level type and layout scale, Cubature's delivery settings, fancy graphics, no splash screen. `--param` sets the
-launch's typed params for an instance (`seed`, `scale`, `delivery`, `preview_threads`, `spawn_animals`, `capture`).
+launch's typed params for an instance (`seed`, `scale`, `delivery`, `spawn_animals`, `capture`).
 Without params the world is seed 8675309 at layout scale 1 (the 8 km tuning world); `scale` travels in
 `generator-settings` (0.5-8: 1 = 8 km, 0.5 = 4 km, 4 = 32 km worlds; see FEATURES.md), and the canonical world is
 seed 2485331 at scale 4. `capture` gives a 2560x1440 client; `spawn_animals` allows animals (off for terrain
@@ -136,9 +136,8 @@ every distant tile is new: on the forest tour about 2,400 ticks past the hold, l
 unsettled `riven.settleLimitTicks` (6000) past the hold is not captured, and the client logs `Riven view unsettled`
 with what it waited on and quits, so the session fails at that view.
 
-An instance has no Distant Horizons, which is not carried forward. The launch's JVM arguments reach both sides, with
-what each member's own `[launch.member]` adds: Quadrature's gives the client `-Dquadrature.distant=own`, so
-Quadrature draws distant terrain itself from Riven's preview. The client draws cubic worlds through Quadrature, which takes over the game's chunk system
+The launch's JVM arguments reach both sides, with what each member's own `[launch.member]` adds: Quadrature's gives the
+client `-Dquadrature.distant=own`, so Quadrature draws distant terrain itself from Riven's preview. The client draws cubic worlds through Quadrature, which takes over the game's chunk system
 there; Cubature's client stops at loading without it, and the launch names it for the client. `/riven` in game
 prints climate, terrain, biome and feature diagnostics at the player's position. `/riven digest
 [radius [x z]]` hashes the world's blocks around a point by state name, one line per chunk column
@@ -249,7 +248,7 @@ cost per cube, split into construction, population, first light and surface trac
 cost divides aggregate work by unique generated-or-loaded cube registrations in the capture;
 it does not follow an individual cube across ticks. Construction excludes work on I/O workers.
 The `OTHER` phase closes the full server-tick envelope, so phases can be added without counting
-nested lighting or encoding twice. Besides cube installation, lighting, sending, encoding, DH feed,
+nested lighting or encoding twice. Besides cube installation, lighting, sending, encoding,
 unload/save, arrivals and regional preparation, phases separate the cubic world's block ticks
 (`BLOCK_TICKS`: column weather and light checks, random ticks of tickable cubes; `TICK_LISTENERS` is
 the time random-tick listeners such as OrthLib's take inside it), the player cube
@@ -336,7 +335,7 @@ records both JVMs with JFR's profile settings for attributing a phase further.
   identity, construction tokens, terminal epochs and cleanup exception handling. They are in the
   root Java package and compile with their helpers; `run_check.py` targets worldgen entry points.
 - `run_check.py RegionalCacheProbe out=DIR scale=1|4 players=N [spread=dispersed|clustered]`
-  measures what Riven's memos must hold under N players' demand: Distant Horizons' 4,096-block
+  measures what Riven's memos must hold under N players' demand: a 4,096-block distant
   reach every 32 blocks plus the native view every 4, nearest first, on 12 threads, inside the
   8 km x scale world, with in-build work on a pool shaped as Cubature's build pool
   (`buildThreads=`, by default a quarter of the processors, 1 to 4). `prepareReach=` first

@@ -4,7 +4,7 @@ The telemetry ledger nests each run's numbers by scenario, and each local CI run
 summary.json. This module flattens both into four JSON arrays of plain rows, one file each:
 
     runs.json       one row per capture, smoke or pregeneration in the ledger
-    scenarios.json  one row per scenario of those runs (tick, frame, cubes, saves, LOD coverage)
+    scenarios.json  one row per scenario of those runs (tick, frame, cubes, saves)
     ci-runs.json    one row per actions run kept in .local/actions (targets, verdict, job counts, trees)
     ci-jobs.json    one row per job of those runs (status, step time, first failing step)
 
@@ -53,8 +53,6 @@ def _run_row(number: int, record: dict) -> dict:
         "failure": failure[:FAILURE_CHARACTERS] if isinstance(failure, str) else None,
         "deliveryMode": setup.get("deliveryMode"),
         "viewDistance": setup.get("viewDistance"),
-        "dhWorkers": (setup.get("distantHorizons") or {}).get("workers"),
-        "lodTrace": setup.get("lodTrace"),
         "rivenBuild": (versions.get("riven") or {}).get("build"),
         "cubatureBuild": (versions.get("cubature") or {}).get("build"),
         "rivenCommit": commits.get("riven"),
@@ -73,8 +71,6 @@ def _run_row(number: int, record: dict) -> dict:
 def _scenario_row(number: int, record: dict, scenario: dict) -> dict:
     tick, frame = scenario.get("tick") or {}, scenario.get("frame") or {}
     cubes, save = scenario.get("cubes") or {}, scenario.get("save") or {}
-    lod = scenario.get("lod") or {}
-    coverage = lod.get("coverageAtEnd") or {}
     return {
         "key": f"{number}:{scenario['scenario']}",
         "run": number,
@@ -99,10 +95,6 @@ def _scenario_row(number: int, record: dict, scenario: dict) -> dict:
         "saves": cubes.get("saves"),
         "blockingFlushMs": _n(save.get("blockingFlush")),
         "gcCollections": scenario.get("gcCollections"),
-        "lodAnswersPerSecond": _n(lod.get("answersPerSecond"), 2),
-        "lodServiceP50Ms": _n((lod.get("serviceMs") or {}).get("p50Ms"), 1),
-        "lodOnTarget": _n((coverage.get("all") or {}).get("onTarget"), 4),
-        "lodNearOnTarget": _n((coverage.get("near") or {}).get("onTarget"), 4),
     }
 
 
