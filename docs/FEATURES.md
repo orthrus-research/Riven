@@ -655,7 +655,7 @@ junction; depth grows from 2 to 14 (v140; 1 to 8 before). A channel's level is t
 block from its head, never below the water it joins, graded toward that water (v140): upstream it rises
 no faster than 2% on a river and 12% on a stream, cutting at most 10 blocks below the ground's course,
 so a fall over a coastal berm spreads upstream as a cut (rivers reached the sea in one cell's drop of up
-to 6 blocks before); its points sit at seeded spots within each
+to 6 blocks before), except where a fall holds (below); its points sit at seeded spots within each
 cell, smoothed twice, and a tributary ends on its main channel's centreline at that channel's level.
 Channels 6 blocks wide or more are rivers: they reserve bed, bank and valley (2.5 times their cut)
 like any river, so landforms keep their skirts, and they mark river-mouth weights; narrower streams
@@ -708,6 +708,45 @@ they cover 4.0% of land (1.8-4.2% over eight seeds), most in the valleys and pie
   world updates. SurfaceWaterCheck counts still water with its side open over lower water: 2,514
   steps on seed 8675309 and 895 on seed 101 remain (22,882 and 9,301 before), where two courses or
   segments meet.
+- **Falls and cascades** (v151, drainage.falls; never placed, docs/DECISIONS.md): where a reach of
+  the course falls at least 5 blocks more than its grade allows and the reach's steepest eighth
+  carries at least 0.3 of the ground's fall (a knickpoint, not an even slope), the lip stands at
+  the top of that stretch and the lip test asks what holds it, in this order: a fault within 32
+  blocks whose throw is half the drop (FAULT); caprock, a lip in rock of strength 0.6 or more over
+  rock 0.25 weaker half way down the face (CAPROCK); a scarp or plateau edge (SCARP); a hanging
+  tributary over a trough wall, the lip below 2 C (TROUGH); a cliffed coast, a channel at most 12
+  blocks wide within 160 blocks of its sea mouth on a coast shoaling below 0.5 (COAST); a lake
+  outlet over a rim of strength 0.6 (LAKE); and last a lip in strong rock, strength 0.7 or more
+  (gneiss, granite, dolerite, schist, dolostone, ironstone, basalt, gabbro), with none of the
+  causes above (ROCK). Rock is read from the geology column at the lip's Y, so rock that stands up
+  in the ground the plan grades feeds the same test. The water above a lip holds no higher than a
+  block below the lowest ground between the reach's start and the lip (a reach never runs perched
+  on its banks), and a hanging tributary's lip keeps the main channel's radius and its own pool's
+  length above the junction. Where something holds, the water runs still to the lip and drops in
+  one step instead of the drop spreading upstream as a cut; elsewhere grading stays as above. A
+  mountain stream (mountain weight 0.5) steps instead of riffling wherever a pool-riffle unit falls
+  2 to 4 blocks: cascades (MOUNTAIN). The level rides through smoothing and meanders without its
+  falls, each lip a point at half a step's count, and each step is stored as two points at its
+  lip, the water above and the water below, so the face under the lip stands vertical and v141's
+  spill state writes the curtain.
+  - **Lip and pool in plan:** the lip is a horseshoe across the reach below the step, recessed
+    0.45 channel radii upstream at the channel's centre and jittered by up to 1.2 blocks over 5;
+    beyond the bed its face swings downstream around the pool (at most 2 radii), so ground above
+    the curve banks to the upper water and ground below it to the lower. Within 1.5 radii of the
+    lip's axis a wet column takes the water of its side of the curve, and the curtain is the one
+    column of the lower water along it with the bed above across it. The plunge pool is an ellipse
+    1.6 channel radii across and 1.25 times that along the reach, tangent to the lip at its centre,
+    its rim ragged by 0.15 of its radius; it is 1 block plus 0.2 of the drop deeper than the bed
+    (at most 8), deepest under the curtain, so the curtain lands in water. Ground beside the pool
+    and the upper bed holds their water. Below -5 C the curtain is ice (horizon `icefall`: ice in
+    place of the falling and flowing water; the preview writes the same runs, ice as packed ice).
+  - **Measured** (`tools/checks/FallsCheck`, seed 2485331 at 32 km): 4,726 km of channel; 5,358 cascades (113 per 100 km of channel),
+    685 falls of 5-30 blocks (14.5 per 100 km) and 480 high falls of 30 or more (10.2 per 100 km),
+    the highest 177. The 1,141 falls the lip test holds: rock 39%, coast 19%, fault 10%, caprock
+    9%, lake rims 9%, trough walls 7%, scarps 7%. 2,132 icefalls, most of them cascades in cold
+    ranges. Networks hold 1.3% more heap and build 7% slower.
+    SurfaceWaterCheck fails any curtain over anything but water and checks each curtain's flowing
+    top against the still water beside it; TraversalCheck lets a swimmer climb a curtain to its top.
 
 Drainage replaces the crest trunk rivers (v63-v68). Over 8 km, 36% of land on seed 8675309 lies
 within 100 blocks of a channel (6.9% before) and 43% on seed 101; each seed has 500-770 streams and

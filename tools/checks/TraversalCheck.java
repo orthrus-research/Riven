@@ -27,7 +27,9 @@ import javax.imageio.ImageIO;
  *
  * <p>The player model is Minecraft 1.12's: a walker steps up at most one block (a jump) and drops
  * at most three without damage; swimming costs twice walking and climbing out of water allows one
- * block. A step of two or more blocks between dry neighbours is a <b>wall</b>. Each wall is
+ * block. A fall's curtain is a water column a swimmer climbs: from a curtain column a swimmer
+ * reaches its top (the flowing water over the falling water) at swimming cost per block climbed,
+ * so a fall is a way up. A step of two or more blocks between dry neighbours is a <b>wall</b>. Each wall is
  * credited to the stage that made most of its height difference, or to rounding when no stage
  * made 0.75 blocks of it; walls credited to base ground are credited again to the base term
  * ({@link BaseTerrainMap#TERM_NAMES}, plus erosion) that made most of it. Separately, per stage
@@ -275,7 +277,7 @@ public final class TraversalCheck {
     /** One window sampled at every block: surface, water, landform and every stage's height. */
     static final class Window {
         final int x0, z0, n;
-        final int[] h, wy;
+        final int[] h, wy, curtain;
         final boolean[] dry;
         final byte[] landform;
         final float[][] stage = new float[STAGE_COUNT][], term = new float[BASE_TERMS][];
@@ -286,6 +288,7 @@ public final class TraversalCheck {
             this.n = n;
             h = new int[n * n];
             wy = new int[n * n];
+            curtain = new int[n * n];
             dry = new boolean[n * n];
             landform = new byte[n * n];
             for (int k = 0; k < STAGE_COUNT; k++) stage[k] = new float[n * n];
@@ -334,6 +337,8 @@ public final class TraversalCheck {
             wy[i] = s.waterY();
             // Water with no surface level (a dry bed) is walked as ground.
             dry[i] = s.ocean.marine ? false : !s.waterOverSurface() || wy[i] == Integer.MIN_VALUE;
+            // A curtain's top: the flowing water over a fall's falling water, else the surface.
+            curtain[i] = !dry[i] && s.water.wet && s.water.spillY > wy[i] ? s.water.spillY : wy[i];
             landform[i] = (byte) (s.ocean.marine ? -1 : s.land.landform.ordinal());
             double[] v = {
                 s.originalHeight, s.passes.height, s.volcanic.height, s.cold.height,
@@ -366,10 +371,12 @@ public final class TraversalCheck {
                 return d == 1 ? len + JUMP : len;
             }
             if (dry[a]) return len * SWIM;
-            int d = (dry[b] ? h[b] : wy[b]) - wy[a];
+            // A swimmer climbs a curtain to its top first.
+            int climb = curtain[a] - wy[a];
+            int d = (dry[b] ? h[b] : wy[b]) - curtain[a];
             if (d >= 2) return Double.NaN;
-            if (dry[b]) return len + (d == 1 ? JUMP : 0);
-            return len * SWIM;
+            if (dry[b]) return len + climb * SWIM + (d == 1 ? JUMP : 0);
+            return (len + climb) * SWIM;
         }
 
         /** The stage that made most of the step from i to j (d = h[j] - h[i]), or rounding. */
@@ -414,7 +421,11 @@ public final class TraversalCheck {
             long[] byLandform = new long[LANDFORMS.length];
             wallStage = new byte[cells];
             Arrays.fill(wallStage, (byte) -1);
-            for (int i = 0; i < cells; i++) if (dry[i]) dryCount++;
+            long curtains = 0;
+            for (int i = 0; i < cells; i++) {
+                if (dry[i]) dryCount++;
+                if (!failed(i) && curtain[i] - wy[i] >= 2) curtains++;
+            }
             for (int r = 0; r < n; r++) {
                 for (int c = 0; c < n; c++) {
                     int i = r * n + c;
@@ -544,6 +555,7 @@ public final class TraversalCheck {
             m.put("jumpsPer100P50", pct(jumps100, .5));
             m.put("jumpsPer100P90", pct(jumps100, .9));
             m.put("swimShareP90", pct(swimShare, .9));
+            m.put("curtainColumns", (double) curtains);
             m.put("relief", relief());
             m.put("wallsNearWater", walls == 0 ? 0.0 : wallsNearWater / wc);
             m.put("landableShore", shoreEdges == 0 ? 1.0 : landable / (double) shoreEdges);

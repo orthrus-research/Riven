@@ -9,7 +9,7 @@
 # exact inputs passed before is not run again; list every file it reads.
 schema = 1
 gate = ["quality", "riven-build", "regional-store", "drainage-prune", "regional-bake", "atlas-golden",
-        "definitions", "sample-history", "variant-coverage"]
+        "definitions", "sample-history", "variant-coverage", "surface-water", "falls"]
 
 [project]
 name = "riven"
@@ -151,6 +151,18 @@ description = "Every biome variant forms patches in a parent biome's climate in 
 inputs = ["src/main/java/cc/orthrus/riven/worldgen/**/*.java", "src/main/java/cc/orthrus/riven/contrib/**/*.java", "src/main/resources/*.json", "tools/run_check.py", "tools/atlas/build.py", "tools/set_store.py", "tools/checks/VariantCoverageCheck.java"]
 memory = 8
 steps = [{ name = "variant coverage", run = ["{python}", "tools/run_check.py", "VariantCoverageCheck", "8", "4"] }]
+
+[checks.surface-water]
+description = "Surface water holds in assembled columns, and a fall's curtain stands over its plunge pool (tools/checks/SurfaceWaterCheck)"
+inputs = ["src/main/java/cc/orthrus/riven/worldgen/**/*.java", "src/main/java/cc/orthrus/riven/contrib/**/*.java", "src/main/resources/*.json", "tools/run_check.py", "tools/atlas/build.py", "tools/set_store.py", "tools/checks/SurfaceWaterCheck.java"]
+memory = 8
+steps = [{ name = "surface water", run = ["{python}", "tools/run_check.py", "SurfaceWaterCheck", "8675309", "101"] }]
+
+[checks.falls]
+description = "Every fall and cascade the drainage plan keeps drops at least a block (tools/checks/FallsCheck)"
+inputs = ["src/main/java/cc/orthrus/riven/worldgen/**/*.java", "src/main/java/cc/orthrus/riven/contrib/**/*.java", "src/main/resources/*.json", "tools/run_check.py", "tools/atlas/build.py", "tools/set_store.py", "tools/checks/FallsCheck.java"]
+memory = 8
+steps = [{ name = "falls", run = ["{python}", "tools/run_check.py", "FallsCheck"] }]
 
 # The game Riven is played in, resolved once into launch.json by `wb play` (or `wb run lab.resolve folder=<worktree>`):
 # every member by SHA-256 from this worktree's set revision, Riven itself from the Store by the tree CI built. The

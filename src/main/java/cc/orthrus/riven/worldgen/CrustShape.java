@@ -55,6 +55,7 @@ final class CrustShape implements Assembler.Shaper<TerrainMap.Sample> {
         out.publish(Horizons.WATER, s.waterY());
         Hydro.Sample w = s.water;
         if (w.wet && w.spillY > s.waterY()) out.publish(Horizons.SPILL, w.spillY);
+        if (w.wet && w.spillY > s.waterY() && w.icefall) out.publish(Horizons.ICEFALL, w.spillY);
         if (w.aquiferMin <= w.aquiferMax) {
             out.publish(Horizons.POCKET_FLOOR, w.aquiferMin);
             out.publish(Horizons.POCKET_ROOF, w.aquiferMax + 1);
