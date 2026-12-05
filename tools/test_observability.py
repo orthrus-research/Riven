@@ -16,7 +16,6 @@ from observability.evidence import (
     reviewed_runtime,
     samples,
     verify_snapshots,
-    worker_costs,
 )
 from observability.profiles import ROOT, class_methods, sha
 from observability.trace import aggregate, union_overlap
@@ -126,32 +125,6 @@ class EvidenceTests(unittest.TestCase):
     def test_historical_snapshot_does_not_gain_new_guarantees(self):
         self.assertEqual(verify_snapshots(self.home, {})["status"], "unavailable")
 
-    def test_unavailable_worker_is_not_zero_cost(self):
-        result = worker_costs(
-            {
-                "threadCosts": {
-                    "enabled": True,
-                    "elapsedNanos": 100,
-                    "threads": [{"available": False}],
-                }
-            }
-        )
-        self.assertFalse(result["available"])
-        self.assertNotIn("cpuPercentOfOneCore", result)
-        result = worker_costs(
-            {
-                "threadCosts": {
-                    "enabled": True,
-                    "elapsedNanos": 2000000000,
-                    "threads": [
-                        {"available": True, "cpuNanos": 1000000000, "allocatedBytes": 4000000}
-                    ],
-                }
-            }
-        )
-        self.assertEqual(result["cpuPercentOfOneCore"], 50)
-        self.assertEqual(result["allocationMBps"], 2)
-
     def test_missing_result_remains_failed_and_readable(self):
         phase = self.home / "runs/write"
         phase.mkdir(parents=True)
@@ -190,8 +163,8 @@ def report_fixture(path, cc):
         "scenario": "full-view",
         "cubeResidencySeconds": 20,
         "sufficientTickWindowForTailReview": False,
-        "server": {"p95Ms": 60, "p99Ms": 70, "workers": {"cpuPercentOfOneCore": 80}},
-        "client": {"p99Ms": 12, "workers": {"cpuPercentOfOneCore": 80}},
+        "server": {"p95Ms": 60, "p99Ms": 70},
+        "client": {"p99Ms": 12},
     }
     return {
         "phase": path,
@@ -211,7 +184,6 @@ def report_fixture(path, cc):
         },
         "manifest": {
             "sourceCubicArtifact": {"sha256": cc},
-            "distantHorizons": {"version": "3.3.3", "qualification": "candidate"},
             "javaRuntime": {"version": "26", "criticalArtifacts": [{"sha256": "jvm"}]},
         },
     }
@@ -387,6 +359,17 @@ class TraceTests(unittest.TestCase):
                         "duration": "PT0.005S",
                         "eventThread": {"javaName": name, "javaThreadId": 1, "osThreadId": 42},
                         "method": {"name": "render", "type": {"name": "Renderer"}},
+                        "stackTrace": {
+                            "frames": [
+                                {"method": {"name": "render", "type": {"name": "Renderer"}}},
+                                {
+                                    "method": {
+                                        "name": "func_71411_J",
+                                        "type": {"name": "net.minecraft.client.Minecraft"},
+                                    }
+                                },
+                            ]
+                        },
                     },
                 }
             )
@@ -399,11 +382,11 @@ class TraceTests(unittest.TestCase):
             events,
             [("view", start, start + 10000000, slow)],
             "client",
-            targets={"Renderer.render": "dh.render"},
+            targets={"Renderer.render": "client.render"},
         )
         self.assertEqual(result["view"]["primaryThreadIdentities"], ["java:1"])
         self.assertEqual(
-            result["view"]["outliers"][0]["sameThreadStageOverlapMs"], {"dh.render": 5}
+            result["view"]["outliers"][0]["sameThreadStageOverlapMs"], {"client.render": 5}
         )
         self.assertTrue(all(isinstance(e["tid"], int) for e in timeline))
 

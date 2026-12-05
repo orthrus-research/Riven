@@ -140,8 +140,6 @@ def comparison_charts(comparison, output):
                 "serverTickP99Ms": ("Server tick p99", "Milliseconds"),
                 "frameIntervalP99Ms": ("Frame interval p99", "Milliseconds"),
                 "cubeResidencySeconds": ("All target cubes resident", "Seconds"),
-                "serverQueueCpuPercentOfOneCore": ("Server DH update worker", "% of one CPU core"),
-                "clientQueueCpuPercentOfOneCore": ("Client DH update worker", "% of one CPU core"),
             }
             title, unit = titles[row["metric"]]
             ax.set_title(title, fontsize=10)

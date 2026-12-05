@@ -151,7 +151,7 @@ class Ledger(unittest.TestCase):
             "installPartsMsPerCube": {"CUBE_CONSTRUCT": 4.123456},
             "scope": "Exclusive server-thread phases inside MinecraftServer.tick",
         }
-        result = telemetry._scenario(fixture, None)["delivery"]
+        result = telemetry._scenario(fixture)["delivery"]
         self.assertEqual(result["tick"], {"mean": 20, "p95": 45.0, "count": 100})
         self.assertEqual(result["phases"]["CUBE_CONSTRUCT"]["mean"], 2)
         self.assertEqual(result["installedCubes"], 50)
@@ -162,12 +162,12 @@ class Ledger(unittest.TestCase):
         self.assertEqual(result["maximumTickAccountingErrorNanos"], 0)
         fixture["server"]["deliveryTickCosts"]["installMsPerCube"] = None
         fixture["server"]["deliveryTickCosts"]["emptyCubeShare"] = None
-        self.assertIsNone(telemetry._scenario(fixture, None)["delivery"]["installMsPerCube"])
-        self.assertIsNone(telemetry._scenario(fixture, None)["delivery"]["emptyCubeShare"])
+        self.assertIsNone(telemetry._scenario(fixture)["delivery"]["installMsPerCube"])
+        self.assertIsNone(telemetry._scenario(fixture)["delivery"]["emptyCubeShare"])
 
     def test_missing_delivery_costs_remain_absent(self):
         fixture = scenario("idle", "2026-11-01T04:30:00Z")
-        self.assertNotIn("delivery", telemetry._scenario(fixture, None))
+        self.assertNotIn("delivery", telemetry._scenario(fixture))
 
     def test_the_index_numbers_runs_in_the_order_they_ran(self):
         telemetry.collect(self.instance("riven-late-001", "2026-11-02T10:00:00Z"), commits=False)

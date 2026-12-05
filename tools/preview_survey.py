@@ -1,8 +1,8 @@
 """Run the lab's preview survey on a copy of a prepared capture's server, and compare two surveys.
 
 The survey (`cubiclab preview-survey`, the lab's LabPreviewSurvey) samples the overworld's terrain
-preview over a square window at each footprint as Cubature's Distant Horizons generator does, and
-writes rasters of each cell's top, ground top, water top and the kind of its topmost run, with each
+preview over a square window at each footprint, one column at each cell's integer centre, and writes
+rasters of each cell's top, ground top, water top and the kind of its topmost run, with each
 tile's CPU time. Two surveys of one window prove a change left the preview identical (`compare`
 exits 1 if any raster differs), and their CPU per column measures what it cost.
 

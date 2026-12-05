@@ -8,9 +8,8 @@
 
 Riven is a deterministic terrain generator for Minecraft 1.12.2 cubic worlds. From one seed it
 builds continents and oceans, climate, relief, drainage, coasts, geology, caves, biomes and
-vegetation, and the same terrain model supplies both the world and its distant view in
-[Distant Horizons](https://modrinth.com/mod/distanthorizons). It runs on official
-[Cleanroom](https://github.com/CleanroomMC/Cleanroom) with
+vegetation, and the same terrain model supplies both the world and its distant view. It runs on
+official [Cleanroom](https://github.com/CleanroomMC/Cleanroom) with
 [Cubature](https://github.com/orthrus-research/Cubature), the Orthrus Research fork of
 CubicChunks.
 
@@ -32,7 +31,7 @@ published on GitHub Releases. Known structural limits are listed in
 | Water | Drainage networks per continent, from headwater streams to rivers; lakes, wetlands and lagoons; underground lakes and flooded caves. |
 | Underground | Geology with 13 host stones and their deposits, and 21 rocks of the deep realms' own; ores from a mineral catalog (GTCEu: Reloaded's overworld veins when it is installed, vanilla ores otherwise); caves through ten depth biomes. |
 | Surface life | 76 `riven:` biomes chosen from climate and terrain; trees from 34 species; boulders and ground cover. |
-| Distant view | Distant Horizons samples the same model as native cubes. |
+| Distant view | The distant preview samples the same model as native cubes. |
 
 Every layer and its definition file: [docs/FEATURES.md](docs/FEATURES.md).
 
@@ -98,7 +97,7 @@ To see what the generator selects without starting the game:
 | --- | --- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Pipeline, determinism contract, planning boundaries, measured limits |
 | [docs/FEATURES.md](docs/FEATURES.md) | Every generator layer, its families and definition file |
-| [docs/RUNTIME.md](docs/RUNTIME.md) | Runtime profile, pins, launching, building, DH settings |
+| [docs/RUNTIME.md](docs/RUNTIME.md) | Runtime profile, pins, launching, building |
 | [docs/TERRAIN-ATLAS.md](docs/TERRAIN-ATLAS.md) | Offline seed maps, comparisons, sweeps and sections |
 | [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) | Instrumented native captures and comparisons |
 | [docs/DECISIONS.md](docs/DECISIONS.md), [docs/PROJECT-COMMITMENTS.md](docs/PROJECT-COMMITMENTS.md) | Standing and adopted decisions |
