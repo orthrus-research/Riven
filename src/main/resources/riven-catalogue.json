@@ -1,0 +1,1242 @@
+{
+  "schema": 1,
+  "revision": 5,
+  "about": "Riven's catalogue (catalogue-v1): every block the generator places, one entry each, with one id every definition can name. An id is its kind, or the kind, a dot and a name (rock.gabbro). block lists candidate block states (modid:block or modid:block[property=value,...]); the first that resolves wins, so later candidates are the stand-ins.",
+  "kinds": {
+    "air": "empty space",
+    "fluid": "water and lava",
+    "soil": "ground plants root in",
+    "sediment": "loose sand, gravel, clay and ash",
+    "ice": "snow and ice",
+    "rock": "solid rock, from vanilla stones to Riven host stones and realm rocks",
+    "formation": "pointed pieces that grow from cave floors and ceilings",
+    "plant": "plants and fungi the generator places",
+    "decor": "other placed objects"
+  },
+  "tags": {
+    "host-stone": "a Riven host stone (ores may form in it)",
+    "realm": "a rock of the realms below the crust",
+    "beneath": "the Beneath",
+    "infernal": "the Infernal Deep",
+    "transition": "a boundary rock between realms",
+    "terracotta": "a terracotta band",
+    "volcanic": "from volcanism or heat",
+    "evaporite": "from evaporation",
+    "frozen": "ice or snow",
+    "karst": "from dissolved rock (dripstone)",
+    "fungus": "a fungus",
+    "luminous": "gives light",
+    "face": "a rock unit's face: a bed colour or a weathered or stained state (ore takes the unit's own rock)"
+  },
+  "entries": {
+    "air": {
+      "kind": "air",
+      "block": [
+        "minecraft:air"
+      ]
+    },
+    "fluid.water": {
+      "kind": "fluid",
+      "block": [
+        "minecraft:water"
+      ]
+    },
+    "fluid.water_spill": {
+      "kind": "fluid",
+      "block": [
+        "minecraft:flowing_water[level=1]"
+      ]
+    },
+    "fluid.water_fall": {
+      "kind": "fluid",
+      "block": [
+        "minecraft:flowing_water[level=9]"
+      ]
+    },
+    "fluid.lava": {
+      "kind": "fluid",
+      "tags": [
+        "volcanic",
+        "luminous"
+      ],
+      "block": [
+        "minecraft:lava"
+      ]
+    },
+    "soil.dirt": {
+      "kind": "soil",
+      "block": [
+        "minecraft:dirt"
+      ]
+    },
+    "soil.grass": {
+      "kind": "soil",
+      "block": [
+        "minecraft:grass"
+      ]
+    },
+    "soil.coarse_dirt": {
+      "kind": "soil",
+      "block": [
+        "minecraft:dirt[variant=coarse_dirt]"
+      ]
+    },
+    "soil.mud": {
+      "kind": "soil",
+      "block": [
+        "riven:mud",
+        "minecraft:clay"
+      ]
+    },
+    "sediment.sand": {
+      "kind": "sediment",
+      "block": [
+        "minecraft:sand"
+      ]
+    },
+    "sediment.gravel": {
+      "kind": "sediment",
+      "block": [
+        "minecraft:gravel"
+      ]
+    },
+    "sediment.clay": {
+      "kind": "sediment",
+      "block": [
+        "minecraft:clay"
+      ]
+    },
+    "sediment.salt_sand": {
+      "kind": "sediment",
+      "tags": [
+        "evaporite"
+      ],
+      "block": [
+        "riven:salt_sand",
+        "minecraft:sand"
+      ]
+    },
+    "sediment.volcanic_ash": {
+      "kind": "sediment",
+      "tags": [
+        "volcanic"
+      ],
+      "block": [
+        "riven:volcanic_ash",
+        "minecraft:gravel"
+      ]
+    },
+    "ice.snow": {
+      "kind": "ice",
+      "tags": [
+        "frozen"
+      ],
+      "block": [
+        "minecraft:snow"
+      ]
+    },
+    "ice.ice": {
+      "kind": "ice",
+      "tags": [
+        "frozen"
+      ],
+      "block": [
+        "minecraft:ice"
+      ]
+    },
+    "ice.packed_ice": {
+      "kind": "ice",
+      "tags": [
+        "frozen"
+      ],
+      "block": [
+        "minecraft:packed_ice"
+      ]
+    },
+    "rock.bedrock": {
+      "kind": "rock",
+      "block": [
+        "minecraft:bedrock"
+      ]
+    },
+    "rock.stone": {
+      "kind": "rock",
+      "block": [
+        "minecraft:stone"
+      ]
+    },
+    "rock.granite": {
+      "kind": "rock",
+      "block": [
+        "minecraft:stone[variant=granite]"
+      ]
+    },
+    "rock.diorite": {
+      "kind": "rock",
+      "block": [
+        "minecraft:stone[variant=diorite]"
+      ]
+    },
+    "rock.andesite": {
+      "kind": "rock",
+      "block": [
+        "minecraft:stone[variant=andesite]"
+      ]
+    },
+    "rock.sandstone": {
+      "kind": "rock",
+      "block": [
+        "minecraft:sandstone"
+      ]
+    },
+    "rock.red_sandstone": {
+      "kind": "rock",
+      "block": [
+        "minecraft:red_sandstone"
+      ]
+    },
+    "rock.terracotta": {
+      "kind": "rock",
+      "tags": [
+        "terracotta"
+      ],
+      "block": [
+        "minecraft:hardened_clay"
+      ]
+    },
+    "rock.terracotta_orange": {
+      "kind": "rock",
+      "tags": [
+        "terracotta"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=orange]"
+      ]
+    },
+    "rock.terracotta_yellow": {
+      "kind": "rock",
+      "tags": [
+        "terracotta"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=yellow]"
+      ]
+    },
+    "rock.terracotta_brown": {
+      "kind": "rock",
+      "tags": [
+        "terracotta"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=brown]"
+      ]
+    },
+    "rock.terracotta_red": {
+      "kind": "rock",
+      "tags": [
+        "terracotta"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=red]"
+      ]
+    },
+    "rock.terracotta_white": {
+      "kind": "rock",
+      "tags": [
+        "terracotta"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=white]"
+      ]
+    },
+    "rock.terracotta_gray": {
+      "kind": "rock",
+      "tags": [
+        "terracotta"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=gray]"
+      ]
+    },
+    "rock.terracotta_black": {
+      "kind": "rock",
+      "tags": [
+        "terracotta"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=black]"
+      ]
+    },
+    "rock.magma": {
+      "kind": "rock",
+      "tags": [
+        "volcanic",
+        "luminous"
+      ],
+      "block": [
+        "minecraft:magma"
+      ]
+    },
+    "rock.netherrack": {
+      "kind": "rock",
+      "block": [
+        "minecraft:netherrack"
+      ]
+    },
+    "rock.dripstone_block": {
+      "kind": "rock",
+      "tags": [
+        "karst"
+      ],
+      "block": [
+        "riven:dripstone_block",
+        "minecraft:stone"
+      ]
+    },
+    "rock.gabbro": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:gabbro",
+        "minecraft:stone[variant=andesite]"
+      ]
+    },
+    "rock.gneiss": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:gneiss",
+        "minecraft:stone"
+      ]
+    },
+    "rock.graphite_schist": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:graphite",
+        "minecraft:stone[variant=andesite]"
+      ]
+    },
+    "rock.limestone": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:limestone",
+        "minecraft:stone[variant=diorite]"
+      ]
+    },
+    "rock.mica_schist": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:mica",
+        "minecraft:stone[variant=andesite]"
+      ]
+    },
+    "rock.phyllite": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:phyllite",
+        "minecraft:stone[variant=andesite]"
+      ]
+    },
+    "rock.quartzite": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:quartzite",
+        "minecraft:stone"
+      ]
+    },
+    "rock.shale": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:shale",
+        "minecraft:stone[variant=andesite]"
+      ]
+    },
+    "rock.slate": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:slate",
+        "minecraft:stone[variant=andesite]"
+      ]
+    },
+    "rock.soapstone": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:soapstone",
+        "minecraft:stone"
+      ]
+    },
+    "rock.kimberlite": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:kimberlite",
+        "minecraft:stone"
+      ]
+    },
+    "rock.anorthosite": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:anorthosite",
+        "minecraft:stone[variant=diorite]"
+      ]
+    },
+    "rock.leucobasalt": {
+      "kind": "rock",
+      "tags": [
+        "host-stone"
+      ],
+      "block": [
+        "riven:leucobasalt",
+        "minecraft:stone[variant=andesite]"
+      ]
+    },
+    "rock.granulite": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "beneath"
+      ],
+      "block": [
+        "riven:granulite",
+        "minecraft:stone"
+      ]
+    },
+    "rock.migmatite": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "beneath"
+      ],
+      "block": [
+        "riven:migmatite",
+        "minecraft:stone"
+      ]
+    },
+    "rock.eclogite": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "beneath"
+      ],
+      "block": [
+        "riven:eclogite",
+        "minecraft:stone"
+      ]
+    },
+    "rock.peridotite": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "beneath"
+      ],
+      "block": [
+        "riven:peridotite",
+        "minecraft:stone"
+      ]
+    },
+    "rock.serpentinite": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "beneath"
+      ],
+      "block": [
+        "riven:serpentinite",
+        "minecraft:stone"
+      ]
+    },
+    "rock.blueschist": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "beneath"
+      ],
+      "block": [
+        "riven:blueschist",
+        "minecraft:stone"
+      ]
+    },
+    "rock.garnet_rock": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "beneath"
+      ],
+      "block": [
+        "riven:garnet_rock",
+        "minecraft:stone"
+      ]
+    },
+    "rock.chromite_peridotite": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "beneath"
+      ],
+      "block": [
+        "riven:chromite_peridotite",
+        "minecraft:stone"
+      ]
+    },
+    "rock.jadeite_serpentinite": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "beneath"
+      ],
+      "block": [
+        "riven:jadeite_serpentinite",
+        "minecraft:stone"
+      ]
+    },
+    "rock.moonstone_faint": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "beneath",
+        "luminous"
+      ],
+      "block": [
+        "riven:moonstone_faint",
+        "minecraft:stone"
+      ]
+    },
+    "rock.moonstone_bright": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "beneath",
+        "luminous"
+      ],
+      "block": [
+        "riven:moonstone_bright",
+        "minecraft:stone"
+      ]
+    },
+    "rock.infernal_rock": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "infernal"
+      ],
+      "block": [
+        "riven:infernal_rock",
+        "minecraft:stone"
+      ]
+    },
+    "rock.slag_stone": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "infernal"
+      ],
+      "block": [
+        "riven:slag_stone",
+        "minecraft:stone"
+      ]
+    },
+    "rock.brimstone": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "infernal"
+      ],
+      "block": [
+        "riven:brimstone",
+        "minecraft:stone"
+      ]
+    },
+    "rock.cinder_rock": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "infernal"
+      ],
+      "block": [
+        "riven:cinder_rock",
+        "minecraft:stone"
+      ]
+    },
+    "rock.ash_shale": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "infernal"
+      ],
+      "block": [
+        "riven:ash_shale",
+        "minecraft:stone"
+      ]
+    },
+    "rock.jasper_bands": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "infernal"
+      ],
+      "block": [
+        "riven:jasper_bands",
+        "minecraft:stone"
+      ]
+    },
+    "rock.molten_seams": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "infernal",
+        "luminous"
+      ],
+      "block": [
+        "riven:molten_seams",
+        "minecraft:stone"
+      ]
+    },
+    "rock.soul_ash": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "infernal",
+        "luminous"
+      ],
+      "block": [
+        "riven:soul_ash",
+        "minecraft:stone"
+      ]
+    },
+    "rock.crust_floor_transition": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "beneath",
+        "transition"
+      ],
+      "block": [
+        "riven:crust_floor_transition",
+        "minecraft:stone"
+      ]
+    },
+    "rock.beneath_infernal_transition": {
+      "kind": "rock",
+      "tags": [
+        "realm",
+        "infernal",
+        "transition",
+        "luminous"
+      ],
+      "block": [
+        "riven:beneath_infernal_transition",
+        "minecraft:stone"
+      ]
+    },
+    "formation.dripstone_up": {
+      "kind": "formation",
+      "tags": [
+        "karst"
+      ],
+      "block": [
+        "riven:pointed_dripstone[direction=up,thickness=tip_merge]",
+        "minecraft:air"
+      ]
+    },
+    "formation.dripstone_down": {
+      "kind": "formation",
+      "tags": [
+        "karst"
+      ],
+      "block": [
+        "riven:pointed_dripstone[direction=down,thickness=tip_merge]",
+        "minecraft:air"
+      ]
+    },
+    "formation.ice_up": {
+      "kind": "formation",
+      "tags": [
+        "frozen"
+      ],
+      "block": [
+        "riven:pointed_ice[direction=up,thickness=tip_merge]",
+        "minecraft:air"
+      ]
+    },
+    "formation.ice_down": {
+      "kind": "formation",
+      "tags": [
+        "frozen"
+      ],
+      "block": [
+        "riven:pointed_ice[direction=down,thickness=tip_merge]",
+        "minecraft:air"
+      ]
+    },
+    "formation.salt_up": {
+      "kind": "formation",
+      "tags": [
+        "evaporite"
+      ],
+      "block": [
+        "riven:pointed_salt[direction=up,thickness=tip_merge]",
+        "minecraft:air"
+      ]
+    },
+    "formation.salt_down": {
+      "kind": "formation",
+      "tags": [
+        "evaporite"
+      ],
+      "block": [
+        "riven:pointed_salt[direction=down,thickness=tip_merge]",
+        "minecraft:air"
+      ]
+    },
+    "formation.basalt_up": {
+      "kind": "formation",
+      "tags": [
+        "volcanic"
+      ],
+      "block": [
+        "riven:pointed_basalt[direction=up,thickness=tip_merge]",
+        "minecraft:air"
+      ]
+    },
+    "formation.basalt_down": {
+      "kind": "formation",
+      "tags": [
+        "volcanic"
+      ],
+      "block": [
+        "riven:pointed_basalt[direction=down,thickness=tip_merge]",
+        "minecraft:air"
+      ]
+    },
+    "plant.hanging_roots": {
+      "kind": "plant",
+      "block": [
+        "riven:hanging_roots",
+        "minecraft:air"
+      ]
+    },
+    "plant.ink_cap": {
+      "kind": "plant",
+      "tags": [
+        "fungus"
+      ],
+      "block": [
+        "riven:plant_ink_cap",
+        "minecraft:red_mushroom"
+      ]
+    },
+    "plant.pale_cave_mushroom": {
+      "kind": "plant",
+      "tags": [
+        "fungus"
+      ],
+      "block": [
+        "riven:plant_pale_cave_mushroom",
+        "minecraft:brown_mushroom"
+      ]
+    },
+    "plant.brown_mushroom": {
+      "kind": "plant",
+      "tags": [
+        "fungus"
+      ],
+      "block": [
+        "minecraft:brown_mushroom"
+      ]
+    },
+    "plant.red_mushroom": {
+      "kind": "plant",
+      "tags": [
+        "fungus"
+      ],
+      "block": [
+        "minecraft:red_mushroom"
+      ]
+    },
+    "plant.stonebell": {
+      "kind": "plant",
+      "block": [
+        "riven:plant_stonebell",
+        "minecraft:air"
+      ]
+    },
+    "plant.glowing_mushroom": {
+      "kind": "plant",
+      "tags": [
+        "fungus",
+        "luminous"
+      ],
+      "block": [
+        "riven:plant_glowing_mushroom",
+        "minecraft:brown_mushroom"
+      ]
+    },
+    "plant.green_biofilm": {
+      "kind": "plant",
+      "block": [
+        "riven:submerged_green_biofilm",
+        "minecraft:water"
+      ]
+    },
+    "decor.cobweb": {
+      "kind": "decor",
+      "block": [
+        "minecraft:web"
+      ]
+    },
+    "soil.loam": {
+      "kind": "soil",
+      "block": [
+        "riven:loam",
+        "minecraft:dirt"
+      ]
+    },
+    "soil.silt": {
+      "kind": "soil",
+      "block": [
+        "riven:silt",
+        "minecraft:dirt"
+      ]
+    },
+    "soil.sandy_loam": {
+      "kind": "soil",
+      "block": [
+        "riven:sandy_loam",
+        "minecraft:dirt"
+      ]
+    },
+    "soil.peat": {
+      "kind": "soil",
+      "block": [
+        "riven:peat",
+        "minecraft:dirt"
+      ]
+    },
+    "soil.podzol": {
+      "kind": "soil",
+      "block": [
+        "minecraft:dirt[variant=podzol]"
+      ]
+    },
+    "sediment.red_sand": {
+      "kind": "sediment",
+      "block": [
+        "minecraft:sand[variant=red_sand]"
+      ]
+    },
+    "rock.gneiss_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stone[variant=andesite]"
+      ]
+    },
+    "rock.gneiss_stained": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=gray]"
+      ]
+    },
+    "rock.schist_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stone[variant=andesite]"
+      ]
+    },
+    "rock.schist_stained": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=gray]"
+      ]
+    },
+    "rock.granite_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=pink]"
+      ]
+    },
+    "rock.granite_stained": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=brown]"
+      ]
+    },
+    "rock.dolerite_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=brown]"
+      ]
+    },
+    "rock.dolerite_stained": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=black]"
+      ]
+    },
+    "rock.limestone_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stone[variant=diorite]"
+      ]
+    },
+    "rock.limestone_stained": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stone[variant=andesite]"
+      ]
+    },
+    "rock.dolostone_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=silver]"
+      ]
+    },
+    "rock.dolostone_stained": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stone[variant=andesite]"
+      ]
+    },
+    "rock.shale_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=gray]"
+      ]
+    },
+    "rock.shale_stained": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=black]"
+      ]
+    },
+    "rock.sandstone_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:sandstone[type=smooth_sandstone]"
+      ]
+    },
+    "rock.sandstone_stained": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=brown]"
+      ]
+    },
+    "rock.redbeds_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:red_sandstone[type=smooth_red_sandstone]"
+      ]
+    },
+    "rock.redbeds_stained": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=black]"
+      ]
+    },
+    "rock.ironstone_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=red]"
+      ]
+    },
+    "rock.ironstone_stained": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=brown]"
+      ]
+    },
+    "rock.evaporite_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=white]"
+      ]
+    },
+    "rock.basalt_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=brown]"
+      ]
+    },
+    "rock.basalt_stained": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=black]"
+      ]
+    },
+    "rock.kimberlite_weathered": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=yellow]"
+      ]
+    },
+    "rock.shale_bed_plain": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:hardened_clay"
+      ]
+    },
+    "rock.shale_bed_orange": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=orange]"
+      ]
+    },
+    "rock.shale_bed_brown": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=brown]"
+      ]
+    },
+    "rock.shale_bed_white": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=white]"
+      ]
+    },
+    "rock.shale_bed_red": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=red]"
+      ]
+    },
+    "rock.shale_bed_yellow": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=yellow]"
+      ]
+    },
+    "rock.limestone_bed_white": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=white]"
+      ]
+    },
+    "rock.limestone_bed_yellow": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=yellow]"
+      ]
+    },
+    "rock.redbeds_bed_red": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=red]"
+      ]
+    },
+    "rock.redbeds_bed_orange": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=orange]"
+      ]
+    },
+    "rock.redbeds_bed_plain": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:hardened_clay"
+      ]
+    },
+    "rock.redbeds_bed_brown": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=brown]"
+      ]
+    },
+    "rock.redbeds_bed_white": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=white]"
+      ]
+    },
+    "rock.dolostone_bed_yellow": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=yellow]"
+      ]
+    },
+    "rock.dolostone_bed_plain": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:hardened_clay"
+      ]
+    },
+    "rock.evaporite_bed_white": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=white]"
+      ]
+    },
+    "rock.basalt_bed_black": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=black]"
+      ]
+    },
+    "rock.basalt_bed_gray": {
+      "kind": "rock",
+      "tags": [
+        "face"
+      ],
+      "block": [
+        "minecraft:stained_hardened_clay[color=gray]"
+      ]
+    }
+  },
+  "contract": [
+    "The catalogue is the generator's vocabulary: definitions are to name entries by id, never block names. An id's prefix is its kind; every tag is declared in tags. Each entry resolves to its first candidate whose block is registered and whose properties fit it."
+  ]
+}

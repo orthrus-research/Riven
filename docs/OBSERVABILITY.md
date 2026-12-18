@@ -1,0 +1,323 @@
+# Debugging Riven and Cubature
+
+The observability program is an optional developer workflow for the complete
+terrain pipeline. Riven owns terrain evaluation and block/biome content;
+Cubature owns cube generation, lighting, delivery and integration; Quadrature
+draws cubic worlds, distant terrain included. Diagnostic recording must not
+change terrain, suppress failed work, edit upstream JARs or replace the
+launch's mods.
+
+`tools/riven_observe.py` is the command-line entry point. Its captures, and the
+measurements and pregenerations below, are Workbench driver sessions of Riven's
+launch (RUNTIME.md, Drivers): Workbench builds the instance and holds the GPU
+lease, and the driver starts its JVMs through Cubature's native lab instead of
+maintaining another launcher. Evidence stays in the session folder, including
+unsuccessful attempts.
+
+The accepted Cubature artifact predates the configurable cube-count field, so
+the observer reports that field as unavailable; nondefault cube-count
+experiments need a runtime that exposes it. Doctor rejects a stale observer.
+
+For startup-wide JVM sampling, `wb play --driver pipeline` with
+`LAB_DRIVER_ARGS=--jfr` (`tools/measure_pipeline.py --jfr`) starts JFR on both
+JVM command lines. It can be combined with `--lifecycle-diagnostics`
+and `--delivery-trace` without method instrumentation or NBT queue-byte
+accounting. These remain instrumented diagnostic runs. JFR files, crash
+logs and any recovered repository chunks stay local; a partial profile is
+not a successful flight, storage or rendering result.
+
+For an owned terrain inspection map, `tools/pregenerate_map.py` adapts this
+same runtime to the lab's `pregenerate` command. It does not use the historical
+schema-8 ore census or introduce another terrain generator. A pregeneration
+works on its instance itself, so give the map an instance of its own; the first
+session prepares it (the Store's observer, the plan in the instance's
+`riven-pregeneration.json`) and every later session resumes the journal. Run a
+pilot first:
+
+```sh
+LAB_DRIVER_ARGS="--max-columns 256 --jfr" wb play --name riven-map-10k --driver pregenerate
+LAB_DRIVER_ARGS="--allow-partial" wb play --name riven-map-10k --driver pregenerate-verify
+LAB_DRIVER_ARGS="" wb play --name riven-map-10k --driver pregenerate
+python tools/pregenerate_map.py status --instance <lab home>/instances/riven-map-10k
+wb play --name riven-map-10k --driver pregenerate-verify
+```
+
+The retained square is `[-10000,10000)` in both horizontal block coordinates:
+1,562,500 columns and 50,000,000 cubes at `[-128,384)`, the lab's band
+(Cubature's lab jobs require the world to contain it; Riven's world
+reaches Y-1664). A player-free server requests ordinary native LIGHT
+completion, then saves, performs exhaustive native unload inspection and
+flushes the storage writer every 128 columns. Work yields between whole
+columns after a nominal 1000 ms tick budget; cold column planning may exceed
+it. Distances remain 12, with Java 26/8 GiB/ZGC. The operation stops if
+post-unload residency exceeds 32,768 cubes or disk free space falls below 30
+GiB. It does not make unsafe worker-thread world calls.
+
+Checkpoints follow completed native writer flushes. Atomic batch records
+allow recovery if a process stops before publishing its next checkpoint;
+changed generation fingerprints or bounds require a fresh world. This is
+ordinary Minecraft storage durability, not power-loss qualification. A
+successful bounded session can still leave the map incomplete. `verify`
+is a driver session too, so the GPU lease keeps every server off the world; it
+counts all target region slots and decodes up to 64 complete columns of
+saved cube NBT independently. Full payload validation,
+terrain correctness and client visual acceptance remain separate. Only after completion and saved coverage checks should the same
+owned instance be opened with `wb play --name <name>`.
+
+`--map world-8k` (in `LAB_DRIVER_ARGS`) is a player's fully pregenerated world, for testing a world
+whose terrain is mostly fetched: the 8192 by 8192 block square about spawn,
+262,144 columns of every cube from the world floor to the terrain allocation's
+top (Y -1664 to 384, 33,554,432 cubes; sky cubes above are made on demand).
+Its first session gives the server 16 generation workers (`--workers`) and a queue for
+the 24 columns it schedules ahead (`--ahead`); the storage settings stay the
+player's. The pregenerator flushes the storage writer every 4 batches, so it
+writes while later columns generate. `report` gives the stopped world's bytes
+by kind (cubes, columns, other world files) and the job's throughput; `verify` needs
+`nbtlib` (`.local/observability-venv`). The complete map (2026-10-31, 13900K)
+took 8.4 hours at 8.65 columns a second and holds 31.9 GB of terrain: 31.5 GB of
+cubes (939 bytes a cube) and 0.39 GB of columns. Captures fly on a copy of it with
+`riven_observe.py capture --world-from <instance folder>`. Open: joining still costs one tick of
+about 5 s.
+
+## Commands
+
+Python 3.14 or later is required for the host tools; native qualification uses
+the launch's Java 26 build. Captures run as driver sessions (RUNTIME.md,
+Drivers); for the analysis commands, create a local plotting environment once:
+
+```sh
+python -m venv .local/observability-venv
+.local/observability-venv/bin/python -m pip install -r tools/observability/requirements.txt
+```
+
+A capture takes the lab observer from the Store, built by Cubature's `lab`
+check at the commit the launch names, unless `--observer` gives a frozen copy.
+Use one observer for an entire comparison. A changed observer starts a new
+comparison. Building the observer does not change the launch's Cubature.
+
+```sh
+python -B tools/riven_observe.py doctor --launch <launch.json> --riven <riven.jar> [--observer <frozen-observer.jar>]
+LAB_DRIVER_ARGS="--mode diagnostic" wb play --driver capture
+.local/observability-venv/bin/python -B tools/riven_observe.py inspect <session folder> --output <new-local-directory>
+.local/observability-venv/bin/python -B tools/riven_observe.py trace <session folder> --output <another-new-local-directory>
+```
+
+`capture --mode timing` disables JFR and additional packet/render stage
+instrumentation.
+`doctor` checks each member of the launch file in the Store, without starting
+anything; a capture runs it on the session's own files first. A candidate Riven or
+Cubature is a stand-in of the launch (`wb play --with <project>=<folder>`), not a
+capture option. `--workload` selects a validated named workload; the session
+chooses a free port.
+Without Quadrature in the launch the capture sets
+`cubature.clientWithoutRenderer=true`, since Cubature's client otherwise stops at loading without
+Quadrature: the game's own renderer then draws only heights 0 to 255 of the cubic world, so such a
+capture times the server and the client's frames, not the picture. `--render-ready` reads the
+game's render chunks, which a client with Quadrature does not have, so it never becomes ready there.
+`--render-ready` additionally requires native renderer demand and the GPU
+marker; a timeout is retained as failure. `--storage` adds storage spans and
+requires diagnostic mode. Do not build or run other experiments during a
+native capture.
+
+`inspect` writes `inspection.json` and chronological tick/frame PNGs.
+`trace` also writes `trace.json`, stack-sample PNGs, raw windowed event JSON
+and `timeline.json` in Chrome Trace Event format. Use a local trace viewer;
+the program does not upload recordings. It keeps runtime-skipped
+instrumentation explicit. Missing method spans can mean a skipped target,
+no invocation or only sub-threshold calls; sampled stack counts are a
+different observation and are never converted into method durations.
+
+Trace export is bounded to 500,000 selected events per process and a
+180-second export deadline. The first/last retained event envelope is checked
+against each capture window; a trimmed prefix or suffix is reported.
+This check and the absence of JFR data-loss events do not prove uninterrupted
+interior coverage. Original recordings and exporter logs remain available.
+
+`trace` can inspect failed captures. Partial native reports remain separate
+from validated scenarios. If no completed capture window exists, an available
+JFR is labeled as the whole retained process lifetime, including startup and
+shutdown. If no recording exists, it reports that absence.
+
+```sh
+.local/observability-venv/bin/python -B tools/riven_observe.py compare --baseline <baseline-instance> --candidate <candidate-instance> --treatment cubature --output <new-local-directory>
+```
+
+Repeat `--baseline` and `--candidate` in the predeclared pair order for
+repetitions. Controls are exact, including prepared file bytes, workload,
+observer, runtime, graphics settings and source-independent configuration.
+Current captures also retain the imported workspace controller Python
+sources; their hashes must match across pairs. Older captures without that
+record remain inspectable, without acquiring the newer guarantee.
+Different ports/config bytes require a fresh matched plan, not an automatic
+normalization. `--treatment riven` permits only the selected Riven artifact;
+`--treatment none` permits no artifact difference. Old pilot records without
+complete input snapshots remain inspectable but cannot pass this comparator.
+
+For cube-batch screening, fresh `capture --mode timing --cube-packet-cubes
+<1..1024> --cube-packet-bytes <bytes>` writes both sides' configuration and
+records the effective server packet policy. Use the rebuilt observer with that
+record. `compare --treatment packet-cubes` permits only the single verified
+`maxCubePacketCubes` value to differ. Exact snapshot hashes are checked before
+canonicalizing that field; byte caps, artifacts, controller sources and all
+other input bytes remain controls. The 1024-cube default is
+unchanged; short screening runs remain exploratory and do not change the launch.
+
+`capture --mode lifecycle` uses the flight lifecycle workload to measure
+60 wall seconds of real client flight at 16 blocks/s, moving residency and
+natural writes/unloads, followed by 30 s of final-view settling and explicit
+save/purge/flush. ChunkGc starts an unload pass every 10 s, so a shorter settle
+ends at whatever phase the GC clock has reached, which shifts with how long the
+full view took; 30 s always reaches the resting floor (20,538 loaded cubes on
+the default seed). The participant is a creative player flying from the full view
+onward, so the server ticks, spawns and tracks around it as around any player; a
+spectator would exempt it from random ticks and spawning. The route flies 82 blocks
+above deep ocean for its whole length. Storage spans are enabled without JFR or NBT queue-byte
+accounting. Use its rebuilt observer and retained client/server traces.
+`compare --diagnostic-screen` explicitly permits matched instrumented screens,
+keeps all controls strict and never accepts a production optimization.
+
+`capture --mode lifecycle --delivery-trace` additionally records bounded
+coordinate events in per-side `delivery.csv`, native outstanding render sections
+at 5 Hz, and screenshots every five seconds
+during movement. JSON records carry operation dictionaries, clock origins and
+dropped counts. Packet fingerprints and process-local mesh identities are not
+revision IDs or cross-JVM latency measurements. Timing includes this overhead.
+`--delivery-experiment baseline|maintenance|save|prefetch` sets Cubature's
+`deliveryMode` and records that candidate stage in `cubeExperiments`; these are
+cumulative, opt-in experiments, not accepted defaults.
+Different stages are intentional treatment changes and do not pass the existing
+single-artifact strict comparator automatically.
+
+### View distance
+
+Instances are built at the lab's baseline view distance, 12 for the server's horizontal and
+vertical distances and for the client's render distance, so runs compare. A session may raise
+any of them, freely, with `wb play --view horizontal=<n>` (also `vertical` and `client_render`),
+and a tour may ask for raised distances itself as an object,
+`{"viewDistance": {"clientRender": 20}, "views": [...]}`; whatever neither raises stays at the
+baseline. The session sets the instance to its distances before the launch and records them in
+`session.json`; a driver's record (`lab.json`) takes the distances the files hold into
+`viewDistance`, and a capture below the baseline is refused before its JVMs start.
+
+Instances prepared before Workbench's sessions with the reduced profile `near-8` (all three
+distances 8) record it as `viewProfile`; `riven_observe compare` will not compare them with a
+run of another profile.
+
+## Telemetry ledger
+
+Every capture and pregeneration, passed or failed, ends by writing one compact JSON record
+(about 4 KB) to `.local/telemetry/runs/<YYYY>/<MM-DD>/<HHMMSS>Z-<kind>-<instance>-<session>.json`, and
+refreshes `.local/telemetry/index.json`, which lists every record in the order the runs started,
+numbered, with counts by kind and workload. The kinds are `capture`, `smoke` (the ci smoke
+capture) and `pregeneration`. A failure to record is printed and never changes the run's result.
+
+A capture's record holds its setup (delivery mode, view distance, a `--world-from` source), the machine, the frozen artifacts' build names, the server and
+client processes' start time, peak working set and CPU, and per scenario: server tick and frame
+time (p50, p95, p99, max, mean and counts over 50 ms or 16.7 ms), client tick and render work,
+delivered cubes and payload, loads, unloads and saves, save submission and blocking flush with
+the storage spans' p99 and max where storage diagnostics ran. A pregeneration record holds its
+run time and the job's throughput, save time, peak heap and world size.
+
+```sh
+.local/observability-venv/bin/python -B tools/riven_observe.py telemetry backfill
+.local/observability-venv/bin/python -B tools/riven_observe.py telemetry record --session <session folder>
+.local/observability-venv/bin/python -B tools/riven_observe.py telemetry export --output <harness-runs.json>
+```
+
+`backfill` rewrites the records of every Riven driver session in the lab home's `sessions`
+folder (`WB_LAB_HOME`); `export`
+writes the sanitized dataset the website's harness charts read: one record per scenario with
+dates, an anonymous run number, workload and scenario names and numbers only. The ledger itself
+names instances and artifacts and stays local.
+
+`telemetry tables --output <directory>` writes four flat JSON row tables for the run ledger
+dashboard: `runs.json` (one row per ledger record), `scenarios.json` (one per scenario: tick and
+frame percentiles, cubes, saves), `ci-runs.json` (one per actions run kept in `.local/actions`,
+read from its `summary.json`) and `ci-jobs.json` (one per job of those runs). Unlike the export these rows
+are private: they name instances, builds, commits and failure messages. Times are UTC; CI run ids
+are local time and are converted.
+
+Analysis commands also accept `--no-charts` for a standard-library-only
+readout. Nonzero exits indicate invalid inputs, a native failure or analysis
+failure; retained evidence is not replaced. Never reuse an output directory.
+
+## Preview survey
+
+The lab's `cubiclab preview-survey` samples the overworld's terrain preview over a square window
+at each footprint, one column at each cell's integer centre, writing per-footprint rasters (top, ground top, water
+top, topmost kind) and each tile's CPU time. `tools/preview_survey.py` runs it on a copy of a
+capture's server with a chosen Riven jar, so the source capture is never touched:
+
+```
+.local/observability-venv/bin/python tools/preview_survey.py run <capture session folder> <riven.jar> <new folder>
+.local/observability-venv/bin/python tools/preview_survey.py compare <survey-a> <survey-b>
+```
+
+`run` defaults to the land route's 2,048-block window at (3120, -26032), footprints 64 to 1, on
+16 threads, and prints CPU per column per footprint. `compare` byte-compares every raster and
+exits 1 with the count and first block coordinates of differing cells. Identical rasters prove a
+preview-path change left distant terrain unchanged; the atlas digests do not cover the preview.
+
+## Required capabilities
+
+1. **Doctor:** verify exact runtime/mod inputs, Java 26, observer availability
+   and the version-specific trace targets before allocating a native instance.
+2. **Capture:** a fresh copy of the session's instance with a frozen
+   workload and observer. Retain complete prepared config bytes, artifact
+   hashes, controller sources, effective runtime/distances, process ownership
+   and failure logs.
+   Timing and diagnostic captures are different modes. Diagnostics include
+   JFR on both sides, cube packet/queue observations and renderer stage probes.
+3. **Inspect:** reconcile chronological tick/frame samples with their reported
+   totals, expose unavailable/truncated data, list failures and native
+   captures, and produce readable charts from retained evidence.
+4. **Trace:** locate Riven generation, Cubature lighting/delivery,
+   data conversion and rendering work on a common time axis. Show thread
+   identity, method spans, sampled stacks, allocation estimates, GC pauses
+   and overlaps with slow ticks/frames. Preserve original recordings.
+5. **Compare:** reject changed controls or invalid runs. Keep each run and
+   scenario separate; compare only the declared treatment. Short pilots are
+   exploratory. Diagnostic timings never establish optimization acceptance.
+6. **Verify the program:** exercise invalid/missing evidence, tampered inputs,
+   numerical reconciliation and time-boundary handling; run a fresh Java 26
+   native diagnostic and inspect actual captures and stage activity.
+
+`tools/test_observability.py` covers evidence reconciliation, changed-input
+rejection, trace boundaries and thread identity.
+
+Open defects seen through this workflow: the renderer-gate capture can time out
+with visible boundary sections uncompiled (263 in the first run) although all
+15,625 target cubes arrive; distant water renders raised or stepped; and on
+Java 26 JFR skips `CubeProviderServer` instrumentation, so Cubature
+lighting/generation appear only in sampled stacks. There is no unique
+cube-to-present request tracing.
+
+## Measurement boundaries
+
+- A generated cube, client-resident cube, finished native mesh, submitted
+  frame, completed GPU marker and physical screen presentation are distinct.
+  The existing optional render-ready gate observes native renderer demand
+  and a deferred GPU marker. It does not prove complete distant coverage or
+  physical presentation.
+- Method spans include waiting and nested calls. Do not add inclusive spans
+  to claim exclusive time. JFR stack samples are counts, not CPU duration;
+  allocation samples estimate pressure, not live heap.
+- A thread's MXBean CPU/allocation deltas measure only that thread and its
+  recorded interval. An unavailable counter is never zero cost.
+- Packet fingerprints are correlation hints, not unique cross-JVM request
+  IDs. Time coincidence does not establish causation or transport latency.
+- Existing early-loading p99 results are a diagnostic lead. They are not
+  explained merely by concurrent GC counters.
+- Complete native cube/view and visual checks remain mandatory. Existing
+  water/rendering defects must remain visible in the result.
+
+## Acceptance
+
+Use the Cubature lab's current long-window and repeated-pair protocol for
+performance acceptance. Freeze the plan and inputs before running; retain
+rejected pairs and their replacements. The program reports eligibility and
+evidence, and does not automatically promote an artifact.
+
+The accepted runtime is the launch file's: every mod by SHA-256 from the set
+(RUNTIME.md, Launching). Diagnostic observers, custom JFR settings and candidate
+artifacts are installed only in their new owned instances.

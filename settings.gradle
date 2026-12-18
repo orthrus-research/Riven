@@ -1,0 +1,61 @@
+pluginManagement {
+    def prop = { String n -> providers.gradleProperty(n).orNull }
+    def json = new groovy.json.JsonSlurper()
+    // The Set (the shared build logic and platform manifest): -Pset.dir, a clone of it (a relative path is this folder's);
+    // else the maintainers' .set file, which names a clone under set.home; else the revision and URL set.pin names,
+    // cloned once into the Gradle user home (this needs git). set.base reads the same.
+    File dir = null
+    if (prop('set.dir') != null) {
+        dir = new File(prop('set.dir'))
+        if (!dir.absolute) dir = new File(settingsDir, prop('set.dir'))
+    } else {
+        File mark = null
+        for (File d = settingsDir; d != null && mark == null; d = d.parentFile) { File f = new File(d, '.set'); if (f.file) mark = f }
+        if (mark != null && prop('set.home') != null) dir = new File(prop('set.home'), json.parse(mark).set as String)
+    }
+    if (dir == null) {
+        File pinFile = new File(settingsDir, 'set.pin')
+        if (!pinFile.file) throw new GradleException('No Set for this build: set.pin is missing. Pass -Pset.dir=<clone of the Set>.')
+        def pin = json.parse(pinFile)
+        if (pin.set == null || pin.url == null) throw new GradleException("${pinFile} must name the Set's revision (\"set\") and URL (\"url\"). Or pass -Pset.dir=<clone of the Set>.")
+        if (!(pin.set ==~ /[0-9a-f]{40}/)) throw new GradleException("${pinFile}: \"set\" must be a full commit id")
+        dir = new File(gradle.gradleUserHomeDir, "caches/orthrus-set/${pin.set}")
+        if (!new File(dir, 'set.json').file) {
+            // A folder of our own, so two first builds at once never delete each other's clone; whoever renames first wins.
+            File part = new File(dir.path + '.part-' + UUID.randomUUID())
+            part.parentFile.mkdirs()
+            try {
+                [['git', 'clone', '--quiet', '--no-checkout', pin.url as String, part.path],
+                 ['git', '-C', part.path, 'checkout', '--quiet', '--detach', pin.set as String]].each { command ->
+                    def process = new ProcessBuilder(command).redirectErrorStream(true).start()
+                    String output = process.inputStream.text
+                    if (process.waitFor() != 0) {
+                        throw new GradleException("The Set at ${pin.url} (${pin.set}) could not be fetched: ${command.join(' ')} failed: ${output}\nPass -Pset.dir=<clone of the Set> to build without fetching it.")
+                    }
+                }
+                if (!part.renameTo(dir) && !new File(dir, 'set.json').file) throw new GradleException("Cannot move ${part} to ${dir}")
+            } finally {
+                part.deleteDir()
+            }
+        }
+    }
+    gradle.ext.setDir = dir.path
+    def set = json.parse(new File(dir, 'set.json'))
+    File logic = new File(dir, 'build-logic')
+    if (set.platform.logic == null && !logic.directory) throw new GradleException("The set at ${dir} names no build logic yet; use a newer revision of the Set (set.pin) or -Pset.dir")
+    if (logic.directory) includeBuild(logic.path)
+    else repositories { maven { url = prop('set.plugins') } }
+    repositories { set.platform.plugin_repositories.each { r -> maven { url = r } }; gradlePluginPortal() }
+    resolutionStrategy.eachPlugin {
+        String id = requested.id.id
+        if (id.startsWith('set.')) useVersion(set.platform.logic)
+        else if (id == 'com.cleanroommc.cleanroomgradle.settings') useVersion(set.platform.cleanroomgradle)
+    }
+}
+
+plugins {
+    id 'com.cleanroommc.cleanroomgradle.settings'
+    id 'set.base'
+}
+
+rootProject.name = 'Riven'

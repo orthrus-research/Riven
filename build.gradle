@@ -1,0 +1,165 @@
+plugins {
+    id 'java'
+    id 'com.cleanroommc.cleanroomgradle'
+    id 'set.cleanroom'
+}
+version = mod_version
+// Cleanroom on Java 26 is the only target (docs/DECISIONS.md, 2026-10-30). The platform (Java, Cleanroom, the
+// JDK builds) comes from the set, which set.base reads; set.cleanroom sets cleanroom_version from it.
+def javaVersion = set.platform().java as int
+// The mods Riven compiles against, as the game loads them (SRG names): the files the set names, from the Store by
+// their SHA-256 (or a stand-in), so the build and the game read one JAR of each.
+def cubatureJar = set.jar('cubature')
+def gtceurJar = set.jar('gtceur')
+def sha256 = { File f -> java.security.MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString() }
+base { archivesName = 'riven' }
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(javaVersion) }
+    sourceCompatibility = JavaVersion.toVersion(javaVersion)
+    targetCompatibility = JavaVersion.toVersion(javaVersion)
+    withSourcesJar()
+}
+configurations {
+    // Mods in development names through CleanroomGradle's deobf transform: compiled against, never bundled.
+    mods { canBeConsumed = false; canBeResolved = false }
+    compileOnly.extendsFrom(mods)
+    modClasspath { canBeConsumed = false; extendsFrom(mods) }
+}
+dependencies {
+    implementation cleanroom.userdev(cleanroom_version)
+    // Compile-time metadata for Gson; no additional runtime mod or bundled dependency.
+    compileOnly 'com.google.errorprone:error_prone_annotations:2.41.0'
+    // The annotations GTCEu's classes carry (it compiles against 24.1.0), so javac reads them without [classfile] warnings.
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+    mods deobf(cubatureJar)
+    mods deobf(gtceurJar)   // optional ore catalogue provider
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xlint:all,-options', '-Werror'])
+}
+sourceSets {
+    diagnostics {
+        java.srcDir 'tools/checks'
+        compileClasspath = sourceSets.main.output + sourceSets.main.compileClasspath
+        // Minecraft and Cleanroom as they run (the userdev's runtime view), plus the same deobfuscated mods
+        // and the game's own resources (client-extra: recipes, lang), which runClient adds the same way.
+        runtimeClasspath = output + sourceSets.main.runtimeClasspath + configurations.modClasspath +
+            configurations._cleanroomUserdevClientExtra
+    }
+}
+tasks.named('compileDiagnosticsJava', JavaCompile) {
+    group = 'verification'
+    description = 'Lint and type-check diagnostic helpers without running them.'
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(javaVersion) }
+    sourceCompatibility = javaVersion as String
+    targetCompatibility = javaVersion as String
+}
+// Select an entry point with -PrivenDiagnosticMain and pass its arguments with --args. Every run has the
+// game bootstrap's class path, so no separate switch is needed.
+tasks.register('runDiagnostics', JavaExec) {
+    group = 'verification'
+    description = 'Run an explicitly selected diagnostic entry point on the set\'s Java.'
+    classpath = sourceSets.diagnostics.runtimeClasspath
+    mainClass = providers.gradleProperty('rivenDiagnosticMain')
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaVersion) }
+    // Cleanroom's mapped test bootstrap removes final modifiers from object-holder fields.
+    jvmArgs '--add-opens=java.base/java.lang.reflect=ALL-UNNAMED'
+    def evidence = layout.buildDirectory.file('diagnostics/cubature-mapping.json')
+    def plugin = 'com.cleanroommc.cleanroomgradle:' + com.cleanroommc.gradle.CleanroomGradle.getPackage().implementationVersion
+    def loader = cleanroom_version
+    def revision = set.revision
+    doFirst {
+        def runtime = classpath.files.toList()
+        def input = cubatureJar.singleFile
+        def original = sha256(input)
+        if (runtime.any { it.canonicalFile == input.canonicalFile }) throw new GradleException('The SRG-named Cubature is on the development class path')
+        def api = ['CubePrimer', 'ICubeGenerator'].collect { type ->
+            def entry = "io/github/opencubicchunks/cubicchunks/api/worldgen/${type}.class"
+            def found = runtime.findAll { it.isDirectory() ? new File(it, entry).isFile()
+                : it.isFile() && new java.util.zip.ZipFile(it).withCloseable { z -> z.getEntry(entry) != null } }
+            if (found.size() != 1 || !found[0].isFile()) throw new GradleException("One mapped ${type} JAR required: ${found}")
+            found[0].canonicalFile
+        }.unique()
+        if (api.size() != 1) throw new GradleException('Cubature API classes have different providers')
+        def mapped = sha256(api[0])
+        if (mapped == original) throw new GradleException('Cubature was not deobfuscated')
+        def out = evidence.get().asFile
+        out.parentFile.mkdirs()
+        out.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([plugin: plugin,
+            mappings: 'mcp:stable_39-1.12', loader: loader, set: revision,
+            original: [path: input.canonicalPath, sha256: original], mapped: [path: api[0].path, sha256: mapped],
+            runtimeClasspath: runtime*.canonicalPath])) + System.lineSeparator(), 'UTF-8')
+    }
+}
+// The version is read once, at configuration time: a task action must not reach back into the project.
+def modVersion = project.version.toString()
+def constantsDirectory = layout.buildDirectory.dir('generated/sources/riven')
+tasks.register('generateModConstants') {
+    inputs.property('modVersion', modVersion)
+    outputs.dir(constantsDirectory)
+    doLast {
+        def destination = constantsDirectory.get().file('cc/orthrus/riven/RivenBuild.java').asFile
+        destination.parentFile.mkdirs()
+        destination.setText("""package cc.orthrus.riven;
+
+/** Build constants generated from gradle.properties. */
+final class RivenBuild {
+    static final String VERSION = "${modVersion}";
+    private RivenBuild() {}
+}
+""", 'UTF-8')
+    }
+}
+sourceSets.main.java.srcDir(tasks.named('generateModConstants'))
+processResources {
+    inputs.property('version', modVersion)
+    filesMatching('mcmod.info') { expand(version: modVersion) }
+}
+// Artifacts: build/libs/riven-<version>.jar is the production JAR in SRG names (the file the launcher loads),
+// build/libs/riven-<version>-mcp.jar the same classes in development names, and
+// build/libs/riven-<version>-sources.jar their sources. A version starts with a digit and does not end in s or p, so
+// the artifact globs in project.toml tell the three apart by name.
+jar {
+    archiveClassifier = 'mcp'
+    manifest { attributes('Implementation-Title': 'Riven', 'Implementation-Version': modVersion, 'ModType': 'CRL') }
+}
+tasks.named('reobfJar') { archiveClassifier = '' }
+// Keep the same license scope visible in binary and matching source distributions.
+['jar', 'sourcesJar'].each { taskName ->
+    tasks.named(taskName, Jar) {
+        from('LICENSE') { into 'META-INF/licenses/riven'; rename { 'MIT.txt' } }
+        from('NOTICE.md') { into 'META-INF'; rename { 'NOTICE-RIVEN.md' } }
+    }
+}
+
+// `./gradlew check` runs the Python checks that are cheap and deterministic, through tools/run_check.py: each compiles
+// the worldgen sources with the set's Java and Gson and runs one entry point of tools/checks (the definitions,
+// sample-history and falls checks of project.toml, with the same arguments). Python 3.10 or newer, standard library
+// only, is found as python3, or named with -PrivenPython=<executable>. The heavier checks (the golden atlas, the
+// regional stores) are the maintainers' gate.
+def gsonJar = configurations.detachedConfiguration(dependencies.create(set.third('gson') + '@jar'))
+def toolJdk = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(javaVersion) }.map { it.metadata.installationPath.asFile.path }
+def pythonExecutable = providers.gradleProperty('rivenPython').getOrElse('python3')
+def setDirectory = gradle.ext.setDir
+[
+    checkDefinitions  : ['DefinitionsCheck', 'src/main/resources', '.'],
+    checkSampleHistory: ['SampleHistoryCheck', '8675309', '101', '-991', '7', '42', '1'],
+    checkCoastStretch : ['CoastStretchCheck'],
+    checkFalls        : ['FallsCheck'],
+].each { taskName, arguments ->
+    def task = tasks.register(taskName, Exec) {
+        group = 'verification'
+        description = "Runs ${arguments[0]} (tools/checks) through tools/run_check.py."
+        commandLine([pythonExecutable, 'tools/run_check.py'] + arguments)
+        environment 'RIVEN_SET_DIR', setDirectory
+        // Resolved when a check runs, so no other task needs Gson or the toolchain.
+        doFirst {
+            environment 'RIVEN_THIRD_GSON', gsonJar.singleFile.path
+            environment "JAVA_HOME_${javaVersion}_X64", toolJdk.get()
+        }
+    }
+    tasks.named('check') { dependsOn task }
+}
+// The diagnostic helpers compile with the rest of the build, as the maintainers' riven-build check does.
+tasks.named('check') { dependsOn 'compileDiagnosticsJava' }

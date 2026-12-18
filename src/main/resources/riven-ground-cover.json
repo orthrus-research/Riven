@@ -1,0 +1,652 @@
+{
+  "schema": 1,
+  "revision": 8,
+  "variationSeed": "0x47524f554e44434f",
+  "about": "Ground cover (ground-cover-v1): the plants and decals on a column's ground, as pure functions of seed, definitions, the column's riven: biome and the block it stands on. A biome lists palettes (by name, or {palette, scale} at a scaled density) and entries in order; the first entry whose ground fits (a Riven decoration's own grounds, or ground for other blocks) and whose draw falls under its density decides the column. patch (blocks) gathers an entry into drifts covering share of the land (default 0.35) at the same mean density. A plant stands on the column's surface (the top of its highest non-air run) where terrain, boulders and trees leave air, and never on a boulder; a two-block plant needs both blocks clear, its form by position; a cane (height {min, max}, by position) needs all its blocks clear and water beside its ground in a neighbouring column's native blocks, and a preview cell over two blocks wide draws none. Each cube writes the blocks inside itself after its trees; the preview draws the same blocks, so distant ground takes their colour as Distant Horizons tints it. Water, the realms and biomes without an entry stay bare. A column under still water (its ground the water) is decided too: an entry's depth {min, max} names the blocks of water over the bed it takes (any by default), and only floating plants, or blocks with ground water, fit it (terrain-v117). A submerged plant is decided by the bed it stands on, under at least two blocks of water, and stands from the bed up in place of water; an entry with top stacks its block under that top piece, height {min, max} blocks but no higher than the block below the surface (terrain-v119). An entry may stack any block (height, as a cactus stands), and cell gives one candidate column per cell of that many blocks, inside its inner square, so two never stand side by side (terrain-v121). Ground its form leaves bare, and gravelly grus, carry lichen, moss and pebbles (rock_skin, after each land biome's own palettes, so their draws are unchanged; terrain-v150).",
+  "palettes": {
+    "rock_skin": [
+      {"block": "riven:decal_crustose_lichen", "density": 0.06, "patch": 14, "share": 0.5, "ground": ["stone", "gravel"]},
+      {"block": "riven:decal_shield_lichen", "density": 0.02, "patch": 16, "ground": ["stone"]},
+      {"block": "riven:decal_cushion_moss", "density": 0.025, "patch": 12, "ground": ["stone", "gravel"]},
+      {"block": "riven:decal_pebbles", "density": 0.03, "ground": ["stone", "gravel"]}
+    ],
+    "temperate_meadow": [
+      {"block": "riven:tall_meadow_grass", "density": 0.03, "patch": 18, "share": 0.4},
+      {"block": "riven:plant_daisy", "density": 0.02, "patch": 20},
+      {"block": "riven:plant_buttercup", "density": 0.02, "patch": 20},
+      {"block": "riven:plant_clover", "density": 0.03, "patch": 14},
+      {"block": "riven:plant_poppy", "density": 0.012, "patch": 24},
+      {"block": "riven:plant_cornflower", "density": 0.01, "patch": 24},
+      {"block": "riven:plant_yarrow", "density": 0.01, "patch": 20},
+      {"block": "riven:plant_laceflower", "density": 0.01, "patch": 20},
+      {"block": "riven:plant_chicory", "density": 0.006, "patch": 24},
+      {"block": "riven:plant_aster", "density": 0.008, "patch": 20},
+      {"block": "riven:plant_goldenrod", "density": 0.008, "patch": 24},
+      {"block": "riven:plant_harebell", "density": 0.006, "patch": 20},
+      {"block": "riven:plant_lupine", "density": 0.006, "patch": 24},
+      {"block": "riven:plant_bottlebrush_grass", "density": 0.02},
+      {"block": "riven:plant_prairie_fescue", "density": 0.04},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.2,
+        "ground": ["grass", "dirt"]
+      },
+      {"block": "minecraft:pumpkin[facing=south]", "ground": ["grass"], "density": 0.0006}
+    ],
+    "woodland_floor": [
+      {"block": "riven:decal_oak_litter", "density": 0.07, "patch": 16, "share": 0.5},
+      {"block": "riven:decal_beech_litter", "density": 0.04, "patch": 16},
+      {"block": "riven:decal_maple_samaras", "density": 0.025, "patch": 16},
+      {"block": "riven:decal_birch_litter", "density": 0.02, "patch": 16},
+      {"block": "riven:decal_acorns", "density": 0.008},
+      {"block": "riven:decal_forked_twig", "density": 0.01},
+      {"block": "riven:decal_bark_shards", "density": 0.004},
+      {"block": "riven:decal_star_moss", "density": 0.03, "patch": 12},
+      {"block": "riven:plant_bracken", "density": 0.035, "patch": 18},
+      {"block": "riven:plant_maidenhair", "density": 0.01, "patch": 14},
+      {"block": "riven:plant_sorrel", "density": 0.01, "patch": 14},
+      {"block": "riven:plant_violet", "density": 0.01, "patch": 16},
+      {"block": "riven:plant_celandine", "density": 0.006, "patch": 16},
+      {"block": "riven:plant_woodland_sedge", "density": 0.03},
+      {"block": "riven:plant_foxglove", "density": 0.004, "patch": 24},
+      {"block": "riven:tall_foxglove_spike", "density": 0.003, "patch": 30},
+      {"block": "riven:tall_giant_fern", "density": 0.004, "patch": 20},
+      {"block": "riven:plant_duskberry_shrub", "density": 0.004},
+      {"block": "riven:plant_deep_waxleaf", "density": 0.004},
+      {"block": "riven:plant_agaric", "density": 0.002},
+      {"block": "riven:plant_bolete", "density": 0.002},
+      {"block": "riven:plant_chanterelle", "density": 0.002},
+      {"block": "riven:plant_puffball", "density": 0.002},
+      {"block": "riven:plant_inkcap", "density": 0.0015},
+      {"block": "riven:plant_morel", "density": 0.001},
+      {"block": "riven:plant_polypore", "density": 0.0015},
+      {"block": "riven:decal_dry_bracken", "density": 0.01, "patch": 16},
+      {"block": "riven:decal_wood_splinters", "density": 0.004},
+      {"block": "minecraft:tallgrass[type=fern]", "density": 0.03, "ground": ["grass", "dirt"]},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.05,
+        "ground": ["grass", "dirt"]
+      }
+    ],
+    "conifer_floor": [
+      {"block": "riven:decal_pine_duff", "density": 0.12, "patch": 14, "share": 0.5},
+      {"block": "riven:decal_pinecone", "density": 0.025},
+      {"block": "riven:decal_fern_moss", "density": 0.03, "patch": 12},
+      {"block": "riven:decal_reindeer_lichen", "density": 0.03, "patch": 16},
+      {"block": "riven:decal_club_moss", "density": 0.01, "patch": 14},
+      {"block": "riven:decal_cones", "density": 0.01},
+      {"block": "riven:plant_pale_berry_thicket", "density": 0.005, "patch": 20},
+      {"block": "riven:plant_fireweed", "density": 0.004, "patch": 30},
+      {"block": "riven:plant_agaric", "density": 0.002},
+      {"block": "riven:plant_ghostcap", "density": 0.001},
+      {"block": "riven:decal_earthstar", "density": 0.001},
+      {"block": "riven:plant_silver_hairgrass", "density": 0.02},
+      {"block": "minecraft:tallgrass[type=fern]", "density": 0.03, "ground": ["grass", "dirt"]},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.03,
+        "ground": ["grass", "dirt"]
+      }
+    ],
+    "temperate_rainforest_floor": [
+      {"block": "riven:plant_deer_fern", "density": 0.06, "patch": 12},
+      {"block": "riven:plant_harts_tongue", "density": 0.03, "patch": 14},
+      {"block": "riven:plant_maidenhair", "density": 0.03, "patch": 12},
+      {"block": "riven:decal_cushion_moss", "density": 0.05, "patch": 12},
+      {"block": "riven:decal_star_moss", "density": 0.04, "patch": 12},
+      {"block": "riven:decal_club_moss", "density": 0.02},
+      {"block": "riven:decal_beech_litter", "density": 0.03},
+      {"block": "riven:decal_rotting_branch", "density": 0.01},
+      {"block": "riven:tall_giant_fern", "density": 0.02, "patch": 16},
+      {"block": "riven:plant_coral_fungus", "density": 0.003},
+      {"block": "riven:plant_oyster", "density": 0.003},
+      {"block": "riven:plant_cup_fungus", "density": 0.002},
+      {"block": "riven:plant_deep_waxleaf", "density": 0.006},
+      {"block": "minecraft:tallgrass[type=fern]", "density": 0.08, "ground": ["grass", "dirt"]},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.04,
+        "ground": ["grass", "dirt"]
+      }
+    ],
+    "cold_rainforest_floor": [
+      {"block": "riven:decal_pine_duff", "density": 0.06, "patch": 14},
+      {"block": "riven:decal_fern_moss", "density": 0.05, "patch": 12},
+      {"block": "riven:decal_cushion_moss", "density": 0.04, "patch": 12},
+      {"block": "riven:plant_deer_fern", "density": 0.05, "patch": 12},
+      {"block": "riven:plant_harts_tongue", "density": 0.02},
+      {"block": "riven:tall_giant_fern", "density": 0.01, "patch": 16},
+      {"block": "riven:decal_club_moss", "density": 0.02},
+      {"block": "riven:plant_pale_berry_thicket", "density": 0.006},
+      {"block": "riven:plant_ghostcap", "density": 0.002},
+      {"block": "minecraft:tallgrass[type=fern]", "density": 0.08, "ground": ["grass", "dirt"]}
+    ],
+    "tropical_floor": [
+      {"block": "riven:plant_elephant_ear_1", "density": 0.02, "patch": 18},
+      {"block": "riven:plant_elephant_ear_2", "density": 0.02, "patch": 18},
+      {"block": "riven:plant_philodendron_1", "density": 0.025, "patch": 16},
+      {"block": "riven:plant_philodendron_2", "density": 0.025, "patch": 16},
+      {"block": "riven:tall_banana", "density": 0.012, "patch": 24},
+      {"block": "riven:tall_giant_fern", "density": 0.01, "patch": 18},
+      {"block": "riven:decal_jungle_litter_1", "density": 0.03, "patch": 14},
+      {"block": "riven:decal_jungle_litter_2", "density": 0.03, "patch": 14},
+      {"block": "riven:decal_jungle_litter_3", "density": 0.025, "patch": 14},
+      {"block": "riven:decal_jungle_litter_4", "density": 0.025, "patch": 14},
+      {"block": "riven:decal_rotting_branch", "density": 0.008},
+      {"block": "riven:plant_oyster", "density": 0.002},
+      {"block": "riven:plant_maidenhair", "density": 0.01},
+      {"block": "minecraft:tallgrass[type=fern]", "density": 0.06, "ground": ["grass", "dirt"]},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.06,
+        "ground": ["grass", "dirt"]
+      }
+    ],
+    "cloud_forest_floor": [
+      {"block": "riven:decal_cushion_moss", "density": 0.05, "patch": 12},
+      {"block": "riven:plant_harts_tongue", "density": 0.03},
+      {"block": "riven:plant_maidenhair", "density": 0.03},
+      {"block": "riven:tall_giant_fern", "density": 0.02, "patch": 16},
+      {"block": "riven:plant_philodendron_1", "density": 0.015, "patch": 16},
+      {"block": "riven:plant_elephant_ear_1", "density": 0.01, "patch": 18},
+      {"block": "riven:decal_jungle_litter_1", "density": 0.02, "patch": 14},
+      {"block": "riven:plant_coral_fungus", "density": 0.003},
+      {"block": "minecraft:tallgrass[type=fern]", "density": 0.08, "ground": ["grass", "dirt"]}
+    ],
+    "tundra": [
+      {"block": "riven:plant_cotton_grass", "density": 0.05, "patch": 16, "share": 0.4},
+      {"block": "riven:decal_arctic_willow", "density": 0.05, "patch": 14},
+      {"block": "riven:decal_crowberry", "density": 0.04, "patch": 14},
+      {"block": "riven:decal_bearberry", "density": 0.03, "patch": 14},
+      {"block": "riven:decal_reindeer_lichen", "density": 0.04, "patch": 16},
+      {"block": "riven:decal_moss_campion", "density": 0.025},
+      {"block": "riven:plant_purple_saxifrage", "density": 0.015, "patch": 20},
+      {"block": "riven:plant_arctic_poppy", "density": 0.015, "patch": 20},
+      {"block": "riven:plant_mountain_avens", "density": 0.015, "patch": 20},
+      {"block": "riven:decal_frost_heaved_stones", "density": 0.02, "patch": 20},
+      {"block": "riven:plant_silver_hairgrass", "density": 0.03},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.03,
+        "ground": ["grass", "dirt"]
+      }
+    ],
+    "polar": [
+      {"block": "riven:decal_frost_heaved_stones", "density": 0.025, "patch": 24},
+      {"block": "riven:decal_crustose_lichen", "density": 0.02},
+      {"block": "riven:decal_moss_campion", "density": 0.01},
+      {"block": "riven:plant_arctic_poppy", "density": 0.004}
+    ],
+    "alpine_rock": [
+      {"block": "riven:decal_crustose_lichen", "density": 0.04, "patch": 16},
+      {"block": "riven:plant_silver_alpine_cushion", "density": 0.02},
+      {"block": "riven:plant_purple_saxifrage", "density": 0.01},
+      {"block": "riven:plant_mountain_avens", "density": 0.008},
+      {"block": "riven:decal_moss_campion", "density": 0.015},
+      {"block": "riven:plant_frost_edged_spear", "density": 0.005},
+      {"block": "riven:plant_windthorn_cushion", "density": 0.005},
+      {"block": "riven:decal_fossil", "density": 0.001}
+    ],
+    "heath": [
+      {"block": "riven:plant_heather", "density": 0.07, "patch": 20, "share": 0.45},
+      {"block": "riven:plant_violet_heath", "density": 0.03, "patch": 20},
+      {"block": "riven:plant_copper_moorgrass", "density": 0.05},
+      {"block": "riven:plant_silver_hairgrass", "density": 0.04},
+      {"block": "riven:plant_harebell", "density": 0.01},
+      {"block": "riven:decal_crowberry", "density": 0.015},
+      {"block": "riven:plant_thistle", "density": 0.004},
+      {"block": "riven:plant_dune_bog_heath", "density": 0.01},
+      {"block": "riven:decal_sphagnum", "density": 0.015, "patch": 16},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.06,
+        "ground": ["grass", "dirt"]
+      }
+    ],
+    "steppe": [
+      {"block": "riven:plant_feather_grass", "density": 0.08},
+      {"block": "riven:plant_blue_bunchgrass", "density": 0.05},
+      {"block": "riven:plant_wild_oats", "density": 0.03},
+      {"block": "riven:plant_wormwood", "density": 0.02, "patch": 20},
+      {"block": "riven:plant_thistle", "density": 0.005},
+      {"block": "riven:plant_yarrow", "density": 0.008},
+      {"block": "riven:plant_sage", "density": 0.004},
+      {"block": "riven:plant_flax", "density": 0.006, "patch": 24},
+      {"block": "riven:plant_dry_seed_fan", "density": 0.005},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.07,
+        "ground": ["grass", "dirt"]
+      }
+    ],
+    "grassland": [
+      {"block": "riven:plant_prairie_fescue", "density": 0.06},
+      {"block": "riven:plant_wild_oats", "density": 0.04},
+      {"block": "riven:plant_feather_grass", "density": 0.02},
+      {"block": "riven:tall_meadow_grass", "density": 0.02, "patch": 20},
+      {"block": "riven:plant_chicory", "density": 0.006},
+      {"block": "riven:plant_cornflower", "density": 0.008, "patch": 24},
+      {"block": "riven:plant_yarrow", "density": 0.008},
+      {"block": "riven:plant_poppy", "density": 0.006, "patch": 24},
+      {"block": "riven:plant_goldenrod", "density": 0.006},
+      {"block": "riven:plant_clover", "density": 0.01, "patch": 16},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.16,
+        "ground": ["grass", "dirt"]
+      },
+      {"block": "minecraft:pumpkin[facing=south]", "ground": ["grass"], "density": 0.0006}
+    ],
+    "wetland": [
+      {"block": "riven:plant_bronze_rush", "density": 0.06, "patch": 14},
+      {"block": "riven:plant_bent_reed", "density": 0.04, "patch": 14},
+      {"block": "riven:plant_velvet_cattail", "density": 0.04, "patch": 16},
+      {"block": "riven:plant_fork_sedge", "density": 0.03},
+      {"block": "riven:plant_ribbon_bulrush", "density": 0.03},
+      {"block": "riven:plant_blue_marsh_spire", "density": 0.015},
+      {"block": "riven:plant_arrow_waterleaf", "density": 0.02},
+      {"block": "riven:plant_marsh_spearleaf", "density": 0.02},
+      {"block": "riven:plant_copper_seedrush", "density": 0.02},
+      {"block": "riven:tall_reed", "density": 0.03, "patch": 18},
+      {"block": "riven:tall_cattail", "density": 0.02, "patch": 18},
+      {"block": "riven:tall_angelica", "density": 0.004},
+      {"block": "riven:plant_iris", "density": 0.01, "patch": 20},
+      {"block": "riven:plant_meadowsweet", "density": 0.01, "patch": 20},
+      {"block": "riven:plant_mint", "density": 0.006},
+      {"block": "riven:decal_sphagnum", "density": 0.03, "patch": 14},
+      {"block": "riven:decal_reedlitter", "density": 0.02, "patch": 14},
+      {"block": "riven:plant_silver_willow_spray", "density": 0.004},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.08,
+        "ground": ["grass", "dirt"]
+      }
+    ],
+    "scrub": [
+      {"block": "riven:plant_lavender", "density": 0.02, "patch": 24},
+      {"block": "riven:plant_rosemary", "density": 0.02, "patch": 20},
+      {"block": "riven:plant_thyme", "density": 0.02, "patch": 20},
+      {"block": "riven:plant_sage", "density": 0.015, "patch": 20},
+      {"block": "riven:plant_hookthorn_shrub", "density": 0.01},
+      {"block": "riven:plant_weathered_twig_thicket", "density": 0.008},
+      {"block": "riven:plant_copperleaf_scrub", "density": 0.008},
+      {"block": "riven:plant_emberberry_shrub", "density": 0.004},
+      {"block": "riven:plant_amber_seedbranch", "density": 0.004},
+      {"block": "riven:plant_fernleaf_scrub", "density": 0.005},
+      {"block": "riven:plant_wild_oats", "density": 0.05},
+      {"block": "riven:plant_dry_seed_fan", "density": 0.01},
+      {"block": "riven:decal_seed_pods", "density": 0.01},
+      {"block": "riven:plant_sage_stone_rosette", "density": 0.004},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.04,
+        "ground": ["grass", "dirt"]
+      }
+    ],
+    "mediterranean": [
+      {"block": "riven:plant_lavender", "density": 0.02, "patch": 24},
+      {"block": "riven:plant_rosemary", "density": 0.015},
+      {"block": "riven:plant_thyme", "density": 0.015},
+      {"block": "riven:plant_wild_oats", "density": 0.04},
+      {"block": "riven:plant_poppy", "density": 0.01, "patch": 24},
+      {"block": "riven:plant_cornflower", "density": 0.006},
+      {"block": "riven:decal_oak_litter", "density": 0.03, "patch": 16},
+      {"block": "riven:plant_fernleaf_scrub", "density": 0.006},
+      {"block": "riven:plant_emberberry_shrub", "density": 0.004},
+      {"block": "riven:plant_bracken", "density": 0.01},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.08,
+        "ground": ["grass", "dirt"]
+      }
+    ],
+    "savanna": [
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.22,
+        "ground": ["grass", "dirt"]
+      },
+      {"block": "riven:tall_meadow_grass", "density": 0.03, "patch": 20},
+      {"block": "riven:plant_wild_oats", "density": 0.06},
+      {"block": "riven:plant_feather_grass", "density": 0.03},
+      {"block": "riven:plant_dry_seed_fan", "density": 0.01},
+      {"block": "riven:decal_seed_pods", "density": 0.008},
+      {"block": "riven:plant_amber_seedbranch", "density": 0.004},
+      {"block": "riven:plant_goldenrod", "density": 0.004}
+    ],
+    "desert": [
+      {
+        "block": "minecraft:cactus",
+        "ground": ["sand"],
+        "height": {"min": 1, "max": 3},
+        "cell": 4,
+        "density": 0.3
+      },
+      {"block": "riven:plant_creosote", "density": 0.008, "patch": 24},
+      {"block": "riven:plant_brittlebush", "density": 0.006, "patch": 20},
+      {"block": "riven:plant_desert_marigold", "density": 0.004, "patch": 24},
+      {"block": "riven:plant_barrel_cactus", "density": 0.004},
+      {"block": "riven:plant_agave", "density": 0.003},
+      {"block": "riven:plant_yucca", "density": 0.003},
+      {"block": "riven:plant_ocotillo", "density": 0.002},
+      {"block": "riven:plant_saltbush", "density": 0.004},
+      {"block": "riven:plant_tumbleweed", "density": 0.003},
+      {"block": "riven:plant_sand_paddle_cactus", "density": 0.003},
+      {"block": "riven:plant_ribbed_desert_pillar", "density": 0.002},
+      {"block": "riven:decal_desert_varnish_pebbles", "density": 0.01, "patch": 24}
+    ],
+    "badlands": [
+      {
+        "block": "minecraft:cactus",
+        "ground": ["sand"],
+        "height": {"min": 1, "max": 3},
+        "cell": 4,
+        "density": 0.15
+      },
+      {"block": "riven:plant_creosote", "density": 0.006},
+      {"block": "riven:plant_ocotillo", "density": 0.003},
+      {"block": "riven:plant_tumbleweed", "density": 0.004},
+      {"block": "riven:plant_hookthorn_shrub", "density": 0.004},
+      {"block": "riven:plant_sage_stone_rosette", "density": 0.004},
+      {"block": "riven:plant_windthorn_cushion", "density": 0.003},
+      {"block": "riven:decal_desert_varnish_pebbles", "density": 0.015},
+      {"block": "riven:plant_agave", "density": 0.002},
+      {"block": "riven:plant_sulfur_rim_tuft", "density": 0.001},
+      {"block": "riven:decal_fossil", "density": 0.002}
+    ],
+    "beach": [
+      {"block": "riven:plant_marram_grass", "density": 0.04, "patch": 16},
+      {"block": "riven:plant_sea_oats", "density": 0.015, "patch": 16},
+      {"block": "riven:decal_strandline_wrack", "density": 0.02, "patch": 20},
+      {"block": "riven:decal_shells", "density": 0.01},
+      {"block": "riven:decal_pebbles", "density": 0.01},
+      {"block": "riven:decal_driftchips", "density": 0.006},
+      {"block": "riven:plant_sea_rocket", "density": 0.008},
+      {"block": "riven:plant_beach_pea", "density": 0.008},
+      {"block": "riven:plant_sea_kale", "density": 0.004},
+      {"block": "riven:plant_sea_holly", "density": 0.004},
+      {"block": "riven:plant_thrift", "density": 0.01}
+    ],
+    "snowy_beach": [
+      {"block": "riven:decal_pebbles", "density": 0.015},
+      {"block": "riven:decal_strandline_wrack", "density": 0.01},
+      {"block": "riven:plant_marram_grass", "density": 0.01}
+    ],
+    "rocky_shore": [
+      {"block": "riven:decal_crustose_lichen", "density": 0.03, "patch": 14},
+      {"block": "riven:decal_pebbles", "density": 0.02},
+      {"block": "riven:plant_thrift", "density": 0.02, "patch": 16},
+      {"block": "riven:plant_sea_kale", "density": 0.004},
+      {"block": "riven:decal_flint", "density": 0.004},
+      {"block": "riven:decal_shield_lichen", "density": 0.01}
+    ],
+    "salt_marsh": [
+      {"block": "riven:plant_saltbush", "density": 0.02},
+      {"block": "riven:plant_fork_sedge", "density": 0.03},
+      {"block": "riven:plant_thrift", "density": 0.02},
+      {"block": "riven:decal_strandline_wrack", "density": 0.01},
+      {"block": "riven:plant_sea_kale", "density": 0.004},
+      {
+        "block": "minecraft:tallgrass[type=tall_grass]",
+        "density": 0.05,
+        "ground": ["grass", "dirt"]
+      }
+    ],
+    "tidal_flat": [
+      {"block": "riven:decal_shells", "density": 0.02},
+      {"block": "riven:decal_strandline_wrack", "density": 0.02},
+      {"block": "riven:decal_pebbles", "density": 0.01}
+    ],
+    "mangrove_floor": [
+      {"block": "riven:decal_jungle_litter_1", "density": 0.03, "patch": 14},
+      {"block": "riven:plant_marsh_spearleaf", "density": 0.03},
+      {"block": "riven:plant_arrow_waterleaf", "density": 0.02},
+      {"block": "riven:tall_reed", "density": 0.01}
+    ],
+    "reed_margin": [
+      {
+        "block": "riven:cane_common_reed",
+        "density": 0.25,
+        "patch": 10,
+        "share": 0.4,
+        "height": {"min": 2, "max": 4}
+      }
+    ],
+    "shallows": [
+      {
+        "block": "riven:floating_shallow_bent_reed",
+        "density": 0.12,
+        "patch": 14,
+        "share": 0.4,
+        "depth": {"min": 1, "max": 1}
+      },
+      {
+        "block": "riven:floating_shallow_velvet_cattail",
+        "density": 0.08,
+        "patch": 16,
+        "depth": {"min": 1, "max": 2}
+      },
+      {
+        "block": "riven:floating_shallow_bronze_rush",
+        "density": 0.06,
+        "patch": 16,
+        "depth": {"min": 1, "max": 2}
+      },
+      {
+        "block": "riven:floating_shallow_arrow_waterleaf",
+        "density": 0.05,
+        "patch": 18,
+        "depth": {"min": 1, "max": 2}
+      },
+      {
+        "block": "riven:floating_blush_waterlily",
+        "density": 0.07,
+        "patch": 22,
+        "share": 0.3,
+        "depth": {"min": 1, "max": 4}
+      },
+      {
+        "block": "riven:floating_ivory_waterstar",
+        "density": 0.05,
+        "patch": 18,
+        "share": 0.3,
+        "depth": {"min": 1, "max": 3}
+      },
+      {
+        "block": "riven:floating_water_shield",
+        "density": 0.05,
+        "patch": 26,
+        "share": 0.3,
+        "depth": {"min": 2, "max": 5}
+      },
+      {
+        "block": "minecraft:waterlily",
+        "ground": ["water"],
+        "density": 0.03,
+        "patch": 20,
+        "share": 0.3,
+        "depth": {"min": 1, "max": 4}
+      }
+    ],
+    "waterweeds": [
+      {
+        "block": "riven:submerged_whorled_waterweed",
+        "density": 0.1,
+        "patch": 18,
+        "share": 0.4,
+        "depth": {"min": 2, "max": 8}
+      },
+      {
+        "block": "riven:submerged_eel_ribbon",
+        "density": 0.06,
+        "patch": 22,
+        "depth": {"min": 2, "max": 10}
+      }
+    ],
+    "kelp_bed": [
+      {
+        "block": "riven:submerged_fork_kelp",
+        "top": "riven:submerged_fork_kelp_top",
+        "height": {"min": 3, "max": 14},
+        "density": 0.18,
+        "patch": 32,
+        "share": 0.35,
+        "depth": {"min": 5, "max": 30}
+      },
+      {
+        "block": "riven:submerged_ladder_kelp",
+        "top": "riven:submerged_ladder_kelp_top",
+        "height": {"min": 3, "max": 12},
+        "density": 0.1,
+        "patch": 28,
+        "share": 0.3,
+        "depth": {"min": 5, "max": 30}
+      },
+      {
+        "block": "riven:submerged_eel_ribbon",
+        "density": 0.1,
+        "patch": 26,
+        "share": 0.35,
+        "depth": {"min": 2, "max": 6}
+      }
+    ],
+    "reef": [
+      {
+        "block": "riven:submerged_clay_finger_coral",
+        "density": 0.16,
+        "patch": 14,
+        "share": 0.4,
+        "depth": {"min": 2, "max": 14}
+      },
+      {
+        "block": "riven:submerged_pebble_tower_coral",
+        "density": 0.13,
+        "patch": 16,
+        "depth": {"min": 2, "max": 14}
+      },
+      {
+        "block": "riven:submerged_tidal_lace_fan",
+        "density": 0.1,
+        "patch": 18,
+        "depth": {"min": 3, "max": 16}
+      },
+      {
+        "block": "riven:submerged_mauve_cup_anemone",
+        "density": 0.1,
+        "patch": 12,
+        "depth": {"min": 2, "max": 12}
+      },
+      {
+        "block": "riven:submerged_eel_ribbon",
+        "density": 0.05,
+        "patch": 22,
+        "depth": {"min": 2, "max": 6}
+      }
+    ]
+  },
+  "biomes": {
+    "riven:polar_barrens": ["polar"],
+    "riven:tundra": ["tundra", "rock_skin"],
+    "riven:snow_taiga": ["conifer_floor", {"palette": "tundra", "scale": 0.5}, "rock_skin"],
+    "riven:cold_steppe": ["steppe", {"palette": "tundra", "scale": 0.3}, "rock_skin"],
+    "riven:boreal_forest": [{"palette": "shallows", "scale": 0.5}, {"palette": "waterweeds", "scale": 0.5}, "conifer_floor", {"palette": "woodland_floor", "scale": 0.3}, "rock_skin"],
+    "riven:cold_rainforest": [{"palette": "shallows", "scale": 0.5}, {"palette": "waterweeds", "scale": 0.5}, "cold_rainforest_floor", "rock_skin"],
+    "riven:grassland": ["reed_margin", "shallows", "waterweeds", "grassland", {"palette": "temperate_meadow", "scale": 0.4}, "rock_skin"],
+    "riven:temperate_woodland": ["reed_margin", "shallows", "waterweeds", "woodland_floor", {"palette": "temperate_meadow", "scale": 0.3}, "rock_skin"],
+    "riven:temperate_rainforest": ["reed_margin", "shallows", "waterweeds", "temperate_rainforest_floor", "rock_skin"],
+    "riven:scrubland": ["reed_margin", "shallows", "waterweeds", "scrub", "rock_skin"],
+    "riven:warm_woodland": ["reed_margin", "shallows", "waterweeds", "mediterranean", "rock_skin"],
+    "riven:subtropical_forest": ["reed_margin", "shallows", "waterweeds", {"palette": "tropical_floor", "scale": 0.7}, {"palette": "woodland_floor", "scale": 0.4}, "rock_skin"],
+    "riven:hot_desert": ["desert"],
+    "riven:savanna": ["reed_margin", "shallows", "waterweeds", "savanna", "rock_skin"],
+    "riven:tropical_rainforest": ["reed_margin", "shallows", "waterweeds", "tropical_floor", "rock_skin"],
+    "riven:polar_plateau": ["polar"],
+    "riven:barren_rise": ["polar"],
+    "riven:tundra_highlands": ["tundra", "alpine_rock", "rock_skin"],
+    "riven:tundra_rise": ["tundra", "alpine_rock", "rock_skin"],
+    "riven:snow_taiga_highlands": ["conifer_floor", {"palette": "tundra", "scale": 0.6}, "rock_skin"],
+    "riven:snow_taiga_rise": ["conifer_floor", {"palette": "tundra", "scale": 0.6}, "rock_skin"],
+    "riven:cold_uplands": ["heath", {"palette": "steppe", "scale": 0.5}, "rock_skin"],
+    "riven:steppe_downs": ["heath", {"palette": "steppe", "scale": 0.5}, "rock_skin"],
+    "riven:boreal_highlands": ["conifer_floor", {"palette": "heath", "scale": 0.4}, "rock_skin"],
+    "riven:boreal_rise": ["conifer_floor", {"palette": "heath", "scale": 0.4}, "rock_skin"],
+    "riven:misty_highlands": ["heath", {"palette": "temperate_rainforest_floor", "scale": 0.4}, "rock_skin"],
+    "riven:misty_slopes": ["heath", {"palette": "temperate_rainforest_floor", "scale": 0.4}, "rock_skin"],
+    "riven:dry_uplands": ["steppe", {"palette": "scrub", "scale": 0.4}, "rock_skin"],
+    "riven:grassy_downs": ["steppe", {"palette": "scrub", "scale": 0.4}, "rock_skin"],
+    "riven:wooded_highlands": ["reed_margin", "shallows", "waterweeds", "woodland_floor", {"palette": "temperate_meadow", "scale": 0.5}, "rock_skin"],
+    "riven:woodland_downs": ["reed_margin", "shallows", "waterweeds", "woodland_floor", {"palette": "temperate_meadow", "scale": 0.5}, "rock_skin"],
+    "riven:cloud_forest": ["reed_margin", "shallows", "waterweeds", "cloud_forest_floor", "rock_skin"],
+    "riven:rainforest_slopes": ["reed_margin", "shallows", "waterweeds", "cloud_forest_floor", "rock_skin"],
+    "riven:scrub_plateau": ["reed_margin", "shallows", "waterweeds", "scrub", "rock_skin"],
+    "riven:scrub_downs": ["reed_margin", "shallows", "waterweeds", "scrub", "rock_skin"],
+    "riven:warm_highlands": ["reed_margin", "shallows", "waterweeds", "mediterranean", {"palette": "conifer_floor", "scale": 0.4}, "rock_skin"],
+    "riven:warm_downs": ["reed_margin", "shallows", "waterweeds", "mediterranean", {"palette": "conifer_floor", "scale": 0.4}, "rock_skin"],
+    "riven:montane_forest": ["reed_margin", "shallows", "waterweeds", {"palette": "conifer_floor", "scale": 0.7}, {"palette": "tropical_floor", "scale": 0.4}, "rock_skin"],
+    "riven:subtropical_slopes": ["reed_margin", "shallows", "waterweeds", {"palette": "conifer_floor", "scale": 0.7}, {"palette": "tropical_floor", "scale": 0.4}, "rock_skin"],
+    "riven:desert_plateau": ["desert", {"palette": "badlands", "scale": 0.6}],
+    "riven:desert_rise": ["desert", {"palette": "badlands", "scale": 0.6}],
+    "riven:savanna_plateau": ["reed_margin", "shallows", "waterweeds", "savanna", "rock_skin"],
+    "riven:savanna_downs": ["reed_margin", "shallows", "waterweeds", "savanna", "rock_skin"],
+    "riven:tropical_highlands": ["reed_margin", "shallows", "waterweeds", "tropical_floor", "rock_skin"],
+    "riven:tropical_slopes": ["reed_margin", "shallows", "waterweeds", "tropical_floor", "rock_skin"],
+    "riven:frozen_hills": ["tundra", "alpine_rock", "rock_skin"],
+    "riven:frozen_peaks": ["polar", {"palette": "alpine_rock", "scale": 0.6}, "rock_skin"],
+    "riven:cold_hills": ["heath", "alpine_rock", "rock_skin"],
+    "riven:cold_peaks": ["alpine_rock", "rock_skin"],
+    "riven:rugged_hills": ["reed_margin", "shallows", "waterweeds", {"palette": "grassland", "scale": 0.6}, "alpine_rock", {"palette": "woodland_floor", "scale": 0.3}, "rock_skin"],
+    "riven:mountain_peaks": ["alpine_rock", "rock_skin"],
+    "riven:warm_hills": ["reed_margin", "shallows", "waterweeds", "mediterranean", {"palette": "alpine_rock", "scale": 0.6}, "rock_skin"],
+    "riven:warm_peaks": ["alpine_rock", "rock_skin"],
+    "riven:badland_hills": ["badlands"],
+    "riven:badland_peaks": [{"palette": "badlands", "scale": 0.6}, {"palette": "alpine_rock", "scale": 0.5}],
+    "riven:beach": [{"palette": "reed_margin", "scale": 0.5}, {"palette": "shallows", "scale": 0.5}, {"palette": "waterweeds", "scale": 0.5}, "beach"],
+    "riven:snowy_beach": ["snowy_beach"],
+    "riven:rocky_shore": ["rocky_shore"],
+    "riven:marsh": [{"palette": "reed_margin", "scale": 1.6}, {"palette": "shallows", "scale": 1.6}, {"palette": "waterweeds", "scale": 1.6}, "wetland"],
+    "riven:wetland": [{"palette": "reed_margin", "scale": 1.6}, {"palette": "shallows", "scale": 1.6}, {"palette": "waterweeds", "scale": 1.6}, "wetland"],
+    "riven:oasis": [{"palette": "reed_margin", "scale": 1.6}, {"palette": "shallows", "scale": 1.6}, {"palette": "waterweeds", "scale": 1.6}, {"palette": "wetland", "scale": 0.5}, {"palette": "savanna", "scale": 0.5}],
+    "riven:frozen_delta": ["tundra", "rock_skin"],
+    "riven:fjord_mouth": [{"palette": "conifer_floor", "scale": 0.5}, "rocky_shore", "rock_skin"],
+    "riven:salt_marsh": ["reed_margin", "shallows", "waterweeds", "salt_marsh"],
+    "riven:tidal_flat": [{"palette": "reed_margin", "scale": 0.5}, {"palette": "shallows", "scale": 0.5}, {"palette": "waterweeds", "scale": 0.5}, "tidal_flat"],
+    "riven:delta_wetland": [{"palette": "reed_margin", "scale": 1.6}, {"palette": "shallows", "scale": 1.6}, {"palette": "waterweeds", "scale": 1.6}, "wetland"],
+    "riven:mangrove_coast": ["reed_margin", "shallows", "waterweeds", "mangrove_floor"],
+    "riven:sabkha": [{"palette": "desert", "scale": 0.3}],
+    "riven:estuary": [{"palette": "reed_margin", "scale": 1.2}, {"palette": "shallows", "scale": 1.2}, {"palette": "waterweeds", "scale": 1.2}, {"palette": "wetland", "scale": 0.5}],
+    "riven:lake": ["shallows", "waterweeds"],
+    "riven:river": [{"palette": "shallows", "scale": 0.5}, {"palette": "waterweeds", "scale": 0.5}],
+    "riven:ocean": ["kelp_bed"],
+    "riven:deep_ocean": ["kelp_bed"],
+    "riven:warm_shallows": ["reef"]
+  },
+  "variants": {
+    "lichen_woodland": [
+      {"palette": "shallows", "scale": 0.5},
+      {"block": "riven:decal_reindeer_lichen", "density": 0.5, "patch": 24, "share": 0.75},
+      {"block": "riven:decal_crowberry", "density": 0.02, "patch": 16},
+      {"palette": "conifer_floor", "scale": 0.4}
+    ],
+    "tallgrass_prairie": [
+      "reed_margin",
+      "shallows",
+      "waterweeds",
+      {"block": "riven:plant_goldenrod", "density": 0.05, "patch": 40, "share": 0.3},
+      {"block": "riven:plant_aster", "density": 0.04, "patch": 36, "share": 0.3},
+      {"block": "riven:plant_lupine", "density": 0.03, "patch": 36, "share": 0.25},
+      {"block": "riven:tall_meadow_grass", "density": 0.3, "patch": 24, "share": 0.7},
+      {"block": "riven:plant_bottlebrush_grass", "density": 0.08},
+      {"block": "riven:plant_prairie_fescue", "density": 0.1},
+      {"palette": "grassland", "scale": 0.5}
+    ],
+    "pine_barrens": [
+      "reed_margin",
+      "shallows",
+      "waterweeds",
+      "heath",
+      {"block": "riven:plant_bracken", "density": 0.05, "patch": 22},
+      {"block": "riven:decal_pine_duff", "density": 0.08, "patch": 14, "share": 0.5}
+    ]
+  }
+}
