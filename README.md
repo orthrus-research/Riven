@@ -76,7 +76,7 @@ git clone https://github.com/orthrus-research/orthrus-set.git ../orthrus-set
 ```
 
 The repository's `set.pin` names the revision of the Set and the URL it comes from, so a plain `./gradlew build`
-clones that revision into the Gradle user home by itself. Use `gradlew.bat` on Windows.
+downloads that revision into the Gradle user home by itself. Use `gradlew.bat` on Windows.
 
 `./gradlew build` compiles the mod for Cleanroom, compiles the diagnostic helpers and runs three of Riven's offline
 checks (`checkDefinitions`, `checkSampleHistory` with `checkCoastStretch`, and `checkFalls`), which build the terrain
