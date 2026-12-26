@@ -7,7 +7,7 @@ worlds.
 
 | Version | Change |
 | --- | --- |
-| 0.1.0-dev.1 | The first in-dev release, published as a pre-release on the project's releases page with its jars (`riven-<version>.jar`, with `-sources` and `-mcp` for sources and development names). The mod version is `mod_version` in `gradle.properties`, and the `@Mod` version reads it; terrain-v158 is the current terrain version, numbered separately below. Runs on the set's Cubature 0.2.1.0, OrthLib 0.7.0-dev and Quadrature 0.1.0-dev |
+| 0.1.0-dev.1 | The first in-dev release, with its jars (`riven-<version>.jar`, with `-sources` and `-mcp` for sources and development names). The mod version is `mod_version` in `gradle.properties`, and the `@Mod` version reads it; terrain-v158 is the current terrain version, numbered separately below. Runs on the set's Cubature 0.2.1.0, OrthLib 0.7.0-dev and Quadrature 0.1.0-dev |
 
 ## Terrain versions
 

@@ -1,10 +1,9 @@
-# The public build and the tool tests, as the README's "Building from source" gives them.
+# The public build and the tool tests, as the README's "Building from source" gives them. It runs only when
+# someone starts it (Actions, build, Run workflow), and keeps the JARs with the run.
 name: build
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -34,3 +33,9 @@ jobs:
           python -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/python" -m pip install -r tools/requirements-atlas.txt -r tools/observability/requirements.txt
           "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tools -p 'test_*.py'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jars
+          path: |
+            build/libs/*.jar
+          if-no-files-found: error

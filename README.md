@@ -20,8 +20,8 @@ and needs fresh worlds; no version yet promises compatibility with existing worl
 version is terrain-v158, the terrain model's own number ([CHANGELOG.md](CHANGELOG.md)). Worlds made
 before v158 need a fresh world, those made before the deep caves (v153) among them: an old one
 would get caves, or other caves, in deep cubes nobody has visited, cut off flat against the saved
-ones. Nothing protects such a world, and there is no compatibility code. No release with jars is
-on GitHub yet; build from source.
+ones. Nothing protects such a world, and there is no compatibility code. Pre-releases, when there
+are any, are on the [releases page](https://github.com/orthrus-research/Riven/releases); otherwise build from source.
 
 ## What Riven generates
 
@@ -105,8 +105,8 @@ python -m venv .local/atlas-venv
 ```
 
 Tests that need Cubature's lab tools are skipped unless a Cubature checkout sits beside this one. The build and the
-tool tests are the checks a change must pass; CI runs both on every pull request and every push to `main`
-([build.yml](.github/workflows/build.yml)). Maintainers land changes with Workbench, which runs heavier checks, such as
+tool tests are the checks a change must pass; [build.yml](.github/workflows/build.yml) runs both when someone
+starts it. Maintainers land changes with Workbench, which runs heavier checks, such as
 the golden atlas, listed in [project.toml](project.toml), and launches the game from the same set
 ([docs/RUNTIME.md](docs/RUNTIME.md), Launching).
 

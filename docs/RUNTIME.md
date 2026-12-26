@@ -226,7 +226,7 @@ process of its own that outlives the shell, and `stuck` names lanes whose writer
 `./gradlew build` is the build and its checks for anyone: it compiles Riven for Cleanroom, writes the jars, compiles
 the diagnostic helpers and runs `check`, which is three of Riven's offline checks through `tools/run_check.py`
 (`checkDefinitions`, `checkSampleHistory` with `checkCoastStretch`, and `checkFalls`). The public workflow
-`.github/workflows/build.yml` runs it, and the Python tool tests, on every pull request and every push to `main`.
+`.github/workflows/build.yml` runs it, and the Python tool tests, when someone starts it.
 Gradle takes the set (the revision of orthrus-set that names Cubature, GTCEuR, the JDKs and the Cleanroom platform)
 from a committed `set.pin` when there is one, else from `-Pset.dir=<a clone of the set>`, else from the `.set` marker
 Workbench keeps above a worktree.
