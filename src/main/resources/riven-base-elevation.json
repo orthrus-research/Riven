@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "revision": 4,
+  "regionalSeed": "544552524547494f",
+  "stateOffset": 0.4,
+  "upliftWeight": 0.3,
+  "regionalWeight": 0.3,
+  "regionalInMountainWidths": 2.0,
+  "beltWeight": 1.0,
+  "note": "Mean elevation and band policy. Uses smooth signed plate uplift, one seeded regional field, the plates' mountain belts (riven-plates.json belts, beltWeight 1.0) and the adopted height reference. No relief, marine admission, climate or local water queries. Elevation bands are allocations, not final terrain or footprint certificates. The belt term saturates softly, beltCap * (1 - exp(-beltWeight * belt / beltCap)) with beltCap 0.45, so belt cores form a dome (position about 2.4-2.8) instead of a table clamped at position 3. Revision 4: belts replace the owner continent's crest, and uplift is signed (it lowers where plates spread).",
+  "beltCap": 0.45
+}

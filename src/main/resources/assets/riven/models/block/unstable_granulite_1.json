@@ -1,0 +1,9 @@
+{
+  "parent": "riven:block/unstable",
+  "textures": {
+    "side": "riven:blocks/rock/granulite_1",
+    "top": "riven:blocks/rock/granulite_1",
+    "bottom": "riven:blocks/rock/granulite_1",
+    "overlay": "riven:blocks/unstable_overlay"
+  }
+}

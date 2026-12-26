@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "javaMajor": 26,
+  "methodThreshold": "1 ms",
+  "recordingMaxSizeMiB": 256,
+  "scope": "Version-specific optional JFR method targets. Names identify interfaces and observation points; no upstream implementation is bundled. Sub-threshold calls are not recorded.",
+  "targets": [
+    {"owner": "runtime", "class": "net.minecraft.server.MinecraftServer", "method": "func_71217_p", "stage": "server.tick"},
+    {"owner": "riven", "class": "cc.orthrus.riven.RivenWorldType$Generator", "method": "generateCube", "stage": "riven.cube"},
+    {"owner": "riven", "class": "cc.orthrus.riven.RivenWorldType$Generator", "method": "generateColumn", "stage": "riven.biomes"},
+    {"owner": "cubature", "class": "io.github.opencubicchunks.cubicchunks.core.server.CubeProviderServer", "method": "generateCube", "stage": "cubature.generation"},
+    {"owner": "cubature", "class": "io.github.opencubicchunks.cubicchunks.core.server.CubeProviderServer", "method": "calculateDiffuseSkylight", "stage": "cubature.lighting"},
+    {"owner": "cubature", "class": "io.github.opencubicchunks.cubicchunks.core.server.PlayerCubeMap", "method": "func_72693_b", "stage": "cubature.delivery"},
+    {"owner": "cubature", "class": "io.github.opencubicchunks.cubicchunks.core.network.PacketCubes", "method": "toBytes", "stage": "cubature.encode"},
+    {"owner": "cubature", "class": "io.github.opencubicchunks.cubicchunks.core.network.PacketCubes", "method": "fromBytes", "stage": "cubature.decode"}
+  ]
+}

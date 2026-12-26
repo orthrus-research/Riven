@@ -1,0 +1,4 @@
+{
+  "comment": "Inexact java.lang.Math calls that predate tools/strict_math.py, by file. Converting one to StrictMath can change generated terrain; shrink with --update.",
+  "files": {}
+}

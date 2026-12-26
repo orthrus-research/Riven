@@ -1,0 +1,65 @@
+pluginManagement {
+    def prop = { String n -> providers.gradleProperty(n).orNull }
+    def json = new groovy.json.JsonSlurper()
+    // The Set (the shared build logic and platform manifest): -Pset.dir, a clone of it (a relative path is this folder's);
+    // else the maintainers' .set file, which names a clone under set.home; else the revision and URL set.pin names,
+    // downloaded once into the Gradle user home. set.base reads the same.
+    File dir = null
+    if (prop('set.dir') != null) {
+        dir = new File(prop('set.dir'))
+        if (!dir.absolute) dir = new File(settingsDir, prop('set.dir'))
+    } else {
+        File mark = null
+        for (File d = settingsDir; d != null && mark == null; d = d.parentFile) { File f = new File(d, '.set'); if (f.file) mark = f }
+        if (mark != null && prop('set.home') != null) dir = new File(prop('set.home'), json.parse(mark).set as String)
+    }
+    if (dir == null) {
+        File pinFile = new File(settingsDir, 'set.pin')
+        if (!pinFile.file) throw new GradleException('No Set for this build: set.pin is missing. Pass -Pset.dir=<clone of the Set>.')
+        def pin = json.parse(pinFile)
+        if (pin.set == null || pin.url == null) throw new GradleException("${pinFile} must name the Set's revision (\"set\") and URL (\"url\"). Or pass -Pset.dir=<clone of the Set>.")
+        if (!(pin.set ==~ /[0-9a-f]{40}/)) throw new GradleException("${pinFile}: \"set\" must be a full commit id")
+        dir = new File(gradle.gradleUserHomeDir, "caches/orthrus-set/${pin.set}")
+        if (!new File(dir, 'set.json').file) {
+            // Download the revision's archive (GitHub and Forgejo serve <repo>/archive/<commit>.zip) and unpack it with plain
+            // Java IO: the configuration cache refuses a process such as git started during configuration, and a cached
+            // build never comes here. Unpack into a folder of our own, so two first builds at once never clash.
+            String zip = (pin.url as String).replaceFirst(/(\.git)?\/?$/, '') + "/archive/${pin.set}.zip"
+            File part = new File("${dir}.part-${UUID.randomUUID()}")
+            try {
+                new java.util.zip.ZipInputStream(URI.create(zip).toURL().openStream()).withCloseable { z ->
+                    for (def e = z.nextEntry; e != null; e = z.nextEntry) {
+                        File f = new File(part, e.name.substring(e.name.indexOf('/') + 1)) // drop the archive's top folder
+                        if (!f.toPath().normalize().startsWith(part.toPath())) throw new IOException("it names a path outside its folder: ${e.name}")
+                        if (e.directory) f.mkdirs() else { f.parentFile.mkdirs(); java.nio.file.Files.copy(z, f.toPath()) }
+                    }
+                }
+                if (!new File(part, 'set.json').file) throw new IOException('it is not an archive of the Set')
+                if (!part.renameTo(dir) && !new File(dir, 'set.json').file) throw new IOException("cannot move ${part} to ${dir}")
+            } catch (IOException e) {
+                throw new GradleException("The Set at ${zip} could not be fetched: ${e}\nPass -Pset.dir=<clone of the Set> to build without fetching it.")
+            } finally {
+                part.deleteDir()
+            }
+        }
+    }
+    gradle.ext.setDir = dir.path
+    def set = json.parse(new File(dir, 'set.json'))
+    File logic = new File(dir, 'build-logic')
+    if (set.platform.logic == null && !logic.directory) throw new GradleException("The set at ${dir} names no build logic yet; use a newer revision of the Set (set.pin) or -Pset.dir")
+    if (logic.directory) includeBuild(logic.path)
+    else repositories { maven { url = prop('set.plugins') } }
+    repositories { set.platform.plugin_repositories.each { r -> maven { url = r } }; gradlePluginPortal() }
+    resolutionStrategy.eachPlugin {
+        String id = requested.id.id
+        if (id.startsWith('set.')) useVersion(set.platform.logic)
+        else if (id == 'com.cleanroommc.cleanroomgradle.settings') useVersion(set.platform.cleanroomgradle)
+    }
+}
+
+plugins {
+    id 'com.cleanroommc.cleanroomgradle.settings'
+    id 'set.base'
+}
+
+rootProject.name = 'Riven'

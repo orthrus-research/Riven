@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "revision": 2,
+  "about": "Dangers of the deep realms in survival. air: thin and foul air below startY, on OrthLib's challenge API (orthlib:air), read at the player's head from the subsurface climate (riven-subsurface-climate.json). heat: the heat of the lowest level, on OrthLib's challenge API (orthlib:heat, degrees Celsius), read the same way. This file ships as config/riven/hazards.json, written on first run and never overwritten; the server reads that copy at start. Gameplay only: changing it needs no fresh world.",
+  "air": {
+    "startY": -512,
+    "startStrength": 0.3,
+    "rampBlocks": 288,
+    "drain": [[0.0015, 4.5], [0.003, 3.3], [0.009, 1.67], [0.01, 1.67], [0.026, 1.11], [0.11, 0.55], [0.17, 0.33], [0.25, 0]],
+    "refillSeconds": 20,
+    "warnings": [
+      {"reserve": 99.9, "message": "riven.air.thin"},
+      {"reserve": 60, "sound": {"sound": "minecraft:entity.player.breath", "volume": 1, "pitch": 1, "everyTicks": 100}},
+      {"reserve": 45, "sound": {"sound": "minecraft:entity.player.breath", "volume": 1, "pitch": 1, "everyTicks": 80}},
+      {"reserve": 30, "sound": {"sound": "minecraft:entity.player.breath", "volume": 1, "pitch": 1, "everyTicks": 60}, "effects": [{"effect": "minecraft:weakness", "level": 1}, {"effect": "minecraft:mining_fatigue", "level": 1}]},
+      {"reserve": 20, "sound": {"sound": "minecraft:entity.player.breath", "volume": 1, "pitch": 1, "everyTicks": 40}},
+      {"reserve": 10, "sound": {"sound": "minecraft:entity.player.breath", "volume": 1, "pitch": 1, "everyTicks": 20}, "effects": [{"effect": "minecraft:slowness", "level": 1}]}
+    ],
+    "harm": {"health": 2, "everyTicks": 80},
+    "gasEntry": {"sound": "minecraft:block.fire.extinguish", "volume": 0.35, "pauseSeconds": 10}
+  },
+  "heat": {
+    "reportFromCelsius": 40,
+    "startY": -1376,
+    "lethalCelsius": 100,
+    "fullLoad": [[-1664, 60], [-1520, 120], [-1376, 180]],
+    "fallSeconds": 60,
+    "unless": ["minecraft:fire_resistance"],
+    "warnings": [
+      {"load": 0.001, "message": "riven.heat.deadly"},
+      {"load": 0.4, "sound": {"sound": "minecraft:block.note.basedrum", "volume": 1, "pitch": 0.5, "everyTicks": 20}}
+    ],
+    "harm": {"health": 2, "everyTicks": 80}
+  },
+  "contract": [
+    "The reserve runs from 100 (safe) to 0 (harm). drain rows are [air, reserve units lost per second at full strength], by rising air: values between rows are interpolated, air below the first row drains as the first row, and the last row must drain 0.",
+    "Nothing drains above startY. Strength is startStrength at startY and grows linearly to 1 at rampBlocks below it.",
+    "refillSeconds is the time from empty to full where the air drains nothing. A head under water holds the reserve.",
+    "warnings: each applies from the moment the reserve has fallen to it, listed from high to low. A message is a translation key, shown once on the way down; only the lowest reserve reached that names a sound is heard; every effect reached is kept. harm is done at reserve 0, in half hearts, never in peaceful.",
+    "gasEntry, which may be left out: a sound heard once by a player who steps into a gas pocket and whom its air can harm (not in peaceful, under water, or where another mod's answer blocks all of it). It is heard again only after pauseSeconds (2 or more) out of the gas. Without the key there is no sound.",
+    "heat: from reportFromCelsius up the temperature is reported, so that an answer from another mod is asked. At startY and below, from lethalCelsius up, the load grows from 0 (safe) to 1 (harm); fullLoad rows are [y, seconds from 0 to 1], by rising y, interpolated between rows and held beyond them. Otherwise it falls, from 1 to 0 in fallSeconds. A player holding an effect listed in unless feels no heat; remove the line to drop the exemption. Where an answer blocks all of the heat, the player effects whose celsius range starts at reportFromCelsius or higher are left out too.",
+    "heat warnings: each applies from the moment the load has risen to it, listed from low to high, otherwise as the air's. harm is done at load 1, in half hearts, never in peaceful.",
+    "Every key must be one listed here and every effect and sound registered; a copy that breaks a rule is refused with the reason in the log, and Riven's shipped defaults apply."
+  ]
+}

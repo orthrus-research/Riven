@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "normal": [
+      {
+        "model": "riven:unstable_granulite_0"
+      },
+      {
+        "model": "riven:unstable_granulite_1"
+      }
+    ]
+  }
+}

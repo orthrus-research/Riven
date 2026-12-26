@@ -1,0 +1,9 @@
+{
+  "parent": "riven:block/unstable",
+  "textures": {
+    "side": "riven:blocks/rock/infernal_rock_0",
+    "top": "riven:blocks/rock/infernal_rock_0",
+    "bottom": "riven:blocks/rock/infernal_rock_0",
+    "overlay": "riven:blocks/unstable_overlay"
+  }
+}

@@ -1,0 +1,22 @@
+.gradle/
+build/
+run/
+# Workbench's marker for the set a worktree builds against
+.set
+# Game logs that diagnostics runs write at the root
+logs/
+.local/
+__pycache__/
+*.log
+# wrangler dev state from previewing the map site (tools/atlas/map)
+.wrangler/
+
+# Editors, operating systems and virtual environments
+.idea/
+*.iml
+.vscode/
+out/
+.venv/
+venv/
+.DS_Store
+Thumbs.db

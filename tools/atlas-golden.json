@@ -1,0 +1,62 @@
+{
+  "comment": "Golden terrain digests; update with tools/atlas_golden.py update in the commit that intentionally changes generated content.",
+  "windows": [
+    {
+      "name": "origin-8675309",
+      "seed": 8675309,
+      "center": [
+        0,
+        0
+      ],
+      "size": 4096,
+      "step": 32,
+      "digest": "c5c107b86df4992490e0619c4d98050c8f4ae8d9b1cfeb0f2aa923a0aee03ea3"
+    },
+    {
+      "name": "spawn-8675309",
+      "seed": 8675309,
+      "center": [
+        1472,
+        -1472
+      ],
+      "size": 1024,
+      "step": 8,
+      "footprint": 2,
+      "digest": "798973a3ed6922a9f8dd7e494923fc4aac09a818d9419a4d6d82409d46af3f0c"
+    },
+    {
+      "name": "origin-101",
+      "seed": 101,
+      "center": [
+        0,
+        0
+      ],
+      "size": 4096,
+      "step": 32,
+      "digest": "3c30f5a45a0f1223e0b71a4b131d144a811f4bfc4b8861731178bb3da036be4c"
+    },
+    {
+      "name": "origin-42",
+      "seed": 42,
+      "center": [
+        0,
+        0
+      ],
+      "size": 4096,
+      "step": 32,
+      "digest": "803aa76fe33ce0683ac585b4eb9fa025ea5f9e5bf90151f51dfc2a42cce720a6"
+    },
+    {
+      "name": "world32k-8675309",
+      "seed": 8675309,
+      "scale": 4,
+      "center": [
+        0,
+        0
+      ],
+      "size": 16384,
+      "step": 128,
+      "digest": "d3992305d77dc1e26cbce826b78d8cb8344196444435d1a1f821aa0f5ec4e6a8"
+    }
+  ]
+}
