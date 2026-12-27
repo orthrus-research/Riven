@@ -50,7 +50,7 @@ survival unless another mod supplies it.
 | Cubature | 0.2.1.1 | Required |
 | Quadrature | 0.1.0-dev.1 | Required on the client: draws cubic worlds and the distant view |
 | GTCEu: Reloaded | The tested profile's | Optional: the ore catalog |
-| OrthLib | 0.7.1-dev or later | Required: the deep air runs on its challenge API |
+| OrthLib | 0.7.1 or later | Required: the deep air runs on its challenge API |
 | Fugue, Scalar Legacy | 0.25.5, 1.0.1 | In the tested profile |
 
 The tested profile is the launch in [project.toml](project.toml) (`[launch.default]`): every file by SHA-256 as
